@@ -4,19 +4,19 @@
 $buttonSize: (
   (name: 'large',
     height: $large,
-    fontSize: 15px,
+    fontSize: $fontSizeLarge,
     padding: 30px),
   (name: 'middle',
     height: $middle,
-    fontSize: 14px,
+    fontSize: $fontSizeMiddle,
     padding: 25px),
   (name: 'small',
     height: $small,
-    fontSize: 13px,
+    fontSize: $fontSizeSmall,
     padding: 20px),
   (name: 'mini',
     height: $mini,
-    fontSize: 12px,
+    fontSize: $fontSizeMini,
     padding: 15px)
 );
 
@@ -85,7 +85,7 @@ $buttonSize: (
         background: $default;
       }
       &:active {
-        background: darken($default, 5%);
+        background: $activeDefault;
       }
       // 文字按钮禁用状态
       &.sw-button-disabled:hover {
