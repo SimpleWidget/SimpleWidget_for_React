@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   TreeContext,
   getNodeKey,
@@ -45,37 +45,46 @@ export const STree: React.FC<TreeProps> = ({
     defaultExpandAll ? collectKeys(data) : []
   );
   const [checkedKeys, setCheckedKeys] = useState<string[]>(defaultCheckedKeys);
+  const [syncedExpandAll, setSyncedExpandAll] = useState(defaultExpandAll);
 
-  useEffect(() => {
+  // `defaultExpandAll` only seeds the initial state — when it is toggled the
+  // expansion is recomputed.
+  if (defaultExpandAll !== syncedExpandAll) {
+    setSyncedExpandAll(defaultExpandAll);
     setExpandedKeys(defaultExpandAll ? collectKeys(data) : []);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultExpandAll, data]);
+  }
 
-  const toggleExpand = (key: string) => {
+  const toggleExpand = useCallback((key: string) => {
     setExpandedKeys((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
     );
-  };
+  }, []);
 
-  const handleSelect = (node: TreeNodeData) => {
-    onSelect?.(node);
-  };
+  const handleSelect = useCallback(
+    (node: TreeNodeData) => {
+      onSelect?.(node);
+    },
+    [onSelect]
+  );
 
-  const handleCheck = (key: string, checked: boolean) => {
-    setCheckedKeys((prev) => {
-      const next = checked
-        ? prev.includes(key)
-          ? prev
-          : [...prev, key]
-        : prev.filter((k) => k !== key);
-      onCheck?.(next, { label: key, key });
-      return next;
-    });
-  };
+  const handleCheck = useCallback(
+    (key: string, checked: boolean) => {
+      setCheckedKeys((prev) => {
+        const next = checked
+          ? prev.includes(key)
+            ? prev
+            : [...prev, key]
+          : prev.filter((k) => k !== key);
+        onCheck?.(next, { label: key, key });
+        return next;
+      });
+    },
+    [onCheck]
+  );
 
   const contextValue = useMemo(
     () => ({ showCheckbox, expandedKeys, checkedKeys, toggleExpand, handleSelect, handleCheck }),
-    [showCheckbox, expandedKeys, checkedKeys, onSelect, onCheck]
+    [showCheckbox, expandedKeys, checkedKeys, toggleExpand, handleSelect, handleCheck]
   );
 
   const renderDataNode = (node: TreeNodeData): React.ReactNode => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { TabsContext } from './tabs-context';
 import STabsItem from '../tabs-item/tabs-item';
 import '../../../theme/tabs.scss';
@@ -27,10 +27,13 @@ export const STabs: React.FC<TabsProps> = ({
 }) => {
   const controlled = value ?? modelValue ?? 0;
   const [activeName, setActiveName] = useState<string | number>(controlled);
+  const [syncedValue, setSyncedValue] = useState<string | number>(controlled);
 
-  useEffect(() => {
+  // Follow the `value` prop when it changes.
+  if (controlled !== syncedValue) {
+    setSyncedValue(controlled);
     setActiveName(controlled);
-  }, [controlled]);
+  }
 
   const changeTab = (name: string | number) => {
     setActiveName(name);

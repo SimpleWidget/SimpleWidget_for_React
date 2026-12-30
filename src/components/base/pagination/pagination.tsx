@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import '../../../theme/pagination.scss';
 
 export interface PaginationProps {
@@ -27,14 +27,18 @@ const SPagination: React.FC<PaginationProps> = ({
 }) => {
   const [currentPage, setCurrentPage] = useState(current);
   const [pageSize, setPageSize] = useState(pageSizeProp);
+  const [syncedCurrent, setSyncedCurrent] = useState(current);
+  const [syncedPageSize, setSyncedPageSize] = useState(pageSizeProp);
 
-  useEffect(() => {
+  // Follow the props when they change.
+  if (current !== syncedCurrent) {
+    setSyncedCurrent(current);
     setCurrentPage(current);
-  }, [current]);
-
-  useEffect(() => {
+  }
+  if (pageSizeProp !== syncedPageSize) {
+    setSyncedPageSize(pageSizeProp);
     setPageSize(pageSizeProp);
-  }, [pageSizeProp]);
+  }
 
   const totalPages = Math.ceil(total / pageSize);
 

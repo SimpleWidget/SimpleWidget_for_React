@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import '../../../theme/badge.scss';
 
 type BadgeType = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'default';
@@ -24,19 +24,8 @@ const SBadge: React.FC<BadgeProps> = ({
   color,
   children,
 }) => {
-  const [isShow, setIsShow] = useState(true);
-
-  useEffect(() => {
-    if (!show) {
-      setIsShow(false);
-      return;
-    }
-    if (typeof value === 'number') {
-      setIsShow(value > 0);
-    } else {
-      setIsShow(value !== '' && value !== undefined);
-    }
-  }, [show, value]);
+  const isShow =
+    show && (typeof value === 'number' ? value > 0 : value !== '' && value !== undefined);
 
   const displayValue = dot ? '' : (typeof value === 'number' && max !== undefined ? (value > max ? `${max}+` : value) : value);
 

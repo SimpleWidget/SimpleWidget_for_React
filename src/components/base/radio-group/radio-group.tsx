@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 export interface RadioGroupContextType {
   value: string | number;
@@ -43,10 +43,13 @@ export const SRadioGroup: React.FC<RadioGroupProps> = ({
 }) => {
   const controlled = value ?? modelValue ?? '';
   const [localValue, setLocalValue] = useState<string | number>(controlled);
+  const [syncedValue, setSyncedValue] = useState<string | number>(controlled);
 
-  useEffect(() => {
+  // Follow the `value` prop when it changes.
+  if (controlled !== syncedValue) {
+    setSyncedValue(controlled);
     setLocalValue(controlled);
-  }, [controlled]);
+  }
 
   const setValue = (val: string | number) => {
     setLocalValue(val);

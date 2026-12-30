@@ -1,16 +1,16 @@
 import React from 'react';
-import { FormContext } from './form-context';
+import { FormContext, type FormModel } from './form-context';
 import SFormItem from '../form-item/form-item';
 import '../../../theme/form.scss';
 
 export { FormContext };
-export type { FormContextType } from './form-context';
+export type { FormContextType, FormModel } from './form-context';
 
 export interface FormProps {
-  model?: Record<string, any>;
+  model?: FormModel;
   labelWidth?: string | number;
   labelPosition?: 'left' | 'top';
-  onSubmit?: (data: any) => void;
+  onSubmit?: (data: FormModel) => void;
   children?: React.ReactNode;
 }
 

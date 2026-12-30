@@ -36,9 +36,8 @@ const SUpload: React.FC<UploadProps> = ({
   }, []);
 
   useEffect(() => {
-    const urls = urlsRef.current;
     return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
+      urlsRef.current.forEach((url) => URL.revokeObjectURL(url));
       urlsRef.current = [];
     };
   }, []);
@@ -48,12 +47,13 @@ const SUpload: React.FC<UploadProps> = ({
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    // Allow the same file to be picked again.
-    e.target.value = '';
+    const input = e.target as HTMLInputElement;
+    const files = input.files;
     if (!files || files.length === 0) return;
 
-    if (limit > 0 && fileList.length + files.length > limit) {
+    const selected = Array.from(files);
+
+    if (limit > 0 && fileList.length + selected.length > limit) {
       setMessage(`最多只能上传 ${limit} 个文件`);
       onExceed?.(files, fileList.length);
       return;
@@ -63,12 +63,18 @@ const SUpload: React.FC<UploadProps> = ({
     onChange?.(files);
 
     const newUrls: string[] = [];
-    Array.from(files).forEach((file) => {
+    selected.forEach((file) => {
       const url = URL.createObjectURL(file);
       newUrls.push(url);
     });
     urlsRef.current = [...urlsRef.current, ...newUrls];
     setFileList([...fileList, ...newUrls]);
+
+    // Allow the same file to be picked again — the file list is reset once the
+    // consumer had the chance to read it.
+    setTimeout(() => {
+      input.value = '';
+    }, 0);
   };
 
   const handleRemove = (index: number) => {

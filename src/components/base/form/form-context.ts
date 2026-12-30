@@ -1,7 +1,9 @@
 import { createContext, useContext } from 'react';
 
+export type FormModel = Record<string, unknown>;
+
 export interface FormContextType {
-  model: Record<string, any>;
+  model: FormModel;
   labelWidth?: string | number;
   labelPosition?: 'left' | 'top';
 }

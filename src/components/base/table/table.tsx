@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import '../../../theme/table.scss';
 import '../../../theme/icon.scss';
+
+export type TableRow = Record<string, unknown>;
 
 export interface TableColumn {
   key?: string;
@@ -9,11 +11,11 @@ export interface TableColumn {
   minWidth?: string | number;
   align?: 'left' | 'center' | 'right';
   sortable?: boolean;
-  render?: (row: Record<string, any>, column: TableColumn, index: number) => any;
+  render?: (row: TableRow, column: TableColumn, index: number) => React.ReactNode;
 }
 
 export interface TableProps {
-  data?: Record<string, any>[];
+  data?: TableRow[];
   columns?: TableColumn[];
   align?: 'left' | 'center' | 'right';
   border?: boolean;
@@ -27,8 +29,8 @@ export interface TableProps {
   tfoot?: React.ReactNode;
   /** Rendered instead of the default "no data" placeholder. */
   empty?: React.ReactNode;
-  onSelect?: (rows: Record<string, any>[]) => void;
-  onRowClick?: (row: Record<string, any>, index: number) => void;
+  onSelect?: (rows: TableRow[]) => void;
+  onRowClick?: (row: TableRow, index: number) => void;
 }
 
 /**
@@ -49,15 +51,18 @@ const STable: React.FC<TableProps> = ({
   onSelect,
   onRowClick,
 }) => {
-  const [formatData, setFormatData] = useState<Record<string, any>[]>([]);
+  const [formatData, setFormatData] = useState<TableRow[]>(() =>
+    select ? data.map((item) => ({ ...item, _select: false })) : [...data]
+  );
+  const [syncedData, setSyncedData] = useState(data);
+  const [syncedSelect, setSyncedSelect] = useState(select);
 
-  useEffect(() => {
-    if (select) {
-      setFormatData(data.map(item => ({ ...item, _select: false })));
-    } else {
-      setFormatData([...data]);
-    }
-  }, [data, select]);
+  // Follow the `data` and `select` props when they change.
+  if (data !== syncedData || select !== syncedSelect) {
+    setSyncedData(data);
+    setSyncedSelect(select);
+    setFormatData(select ? data.map((item) => ({ ...item, _select: false })) : [...data]);
+  }
 
   const isSelectAll = formatData.length > 0 && formatData.every(item => item._select);
 
@@ -67,7 +72,7 @@ const STable: React.FC<TableProps> = ({
     onSelect?.(newData.filter(item => item._select));
   };
 
-  const handleRowSelect = (row: Record<string, any>) => {
+  const handleRowSelect = (row: TableRow) => {
     const newData = formatData.map(item =>
       item === row ? { ...item, _select: !item._select } : item
     );
@@ -75,7 +80,7 @@ const STable: React.FC<TableProps> = ({
     onSelect?.(newData.filter(item => item._select));
   };
 
-  const handleRowClick = (row: Record<string, any>, index: number) => {
+  const handleRowClick = (row: TableRow, index: number) => {
     onRowClick?.(row, index);
   };
 
@@ -156,7 +161,7 @@ const STable: React.FC<TableProps> = ({
                     <td className="sw-table__td" onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
-                        checked={item._select}
+                        checked={Boolean(item._select)}
                         onChange={() => handleRowSelect(item)}
                       />
                     </td>
@@ -167,7 +172,7 @@ const STable: React.FC<TableProps> = ({
                       {column.render
                         ? column.render(item, column, m)
                         : column.key
-                        ? item[column.key]
+                        ? (item[column.key] as React.ReactNode)
                         : null}
                     </td>
                   ))}

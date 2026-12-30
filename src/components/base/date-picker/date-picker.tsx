@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import SInput from '../input/input';
 import '../../../theme/date-picker.scss';
 
@@ -21,10 +21,13 @@ const SDatePicker: React.FC<DatePickerProps> = ({
   const [selectedDate, setSelectedDate] = useState(value);
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1);
+  const [syncedValue, setSyncedValue] = useState(value);
 
-  useEffect(() => {
+  // Follow the `value` prop when it changes.
+  if (value !== syncedValue) {
+    setSyncedValue(value);
     setSelectedDate(value);
-  }, [value]);
+  }
 
   const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
 

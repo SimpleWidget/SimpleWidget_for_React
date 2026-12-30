@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 export interface CheckboxGroupContextType {
   value: string[];
@@ -44,9 +44,15 @@ export const SCheckboxGroup: React.FC<CheckboxGroupProps> = ({
   const controlled = value ?? modelValue ?? [];
   const [localValue, setLocalValue] = useState<string[]>(controlled);
 
-  useEffect(() => {
-    setLocalValue(controlled);
-  }, [controlled]);
+  // The `value` prop is usually an inline array — comparing its content keeps
+  // the internal state from being reset on every render.
+  const controlledKey = controlled.join('\u0000');
+  const [syncedKey, setSyncedKey] = useState(controlledKey);
+
+  if (controlledKey !== syncedKey) {
+    setSyncedKey(controlledKey);
+    setLocalValue([...controlled]);
+  }
 
   const setValue = (val: string[]) => {
     setLocalValue(val);

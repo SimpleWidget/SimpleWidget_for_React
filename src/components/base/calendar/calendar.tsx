@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import '../../../theme/calendar.scss';
 
 export interface CalendarProps {
@@ -12,10 +12,13 @@ export interface CalendarProps {
  */
 const SCalendar: React.FC<CalendarProps> = ({ value = new Date(), onChange }) => {
   const [currentDate, setCurrentDate] = useState(value);
+  const [syncedValue, setSyncedValue] = useState(value.getTime());
 
-  useEffect(() => {
+  // Follow the `value` prop when it changes.
+  if (value.getTime() !== syncedValue) {
+    setSyncedValue(value.getTime());
     setCurrentDate(value);
-  }, [value]);
+  }
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth() + 1;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import '../../../theme/input.scss';
 import '../../../theme/icon.scss';
 
@@ -77,11 +77,15 @@ const SInput: React.FC<InputProps> = ({
 }) => {
   const [showPass, setShowPass] = useState(false);
   const [innerValue, setInnerValue] = useState(() => String(value ?? ''));
+  const [syncedValue, setSyncedValue] = useState(() => String(value ?? ''));
   const committedRef = useRef(false);
 
-  useEffect(() => {
-    setInnerValue(String(value ?? ''));
-  }, [value]);
+  // Follow the `value` prop when it changes.
+  const nextValue = String(value ?? '');
+  if (nextValue !== syncedValue) {
+    setSyncedValue(nextValue);
+    setInnerValue(nextValue);
+  }
 
   const inputType = type === 'password' && showPass ? 'text' : type;
 

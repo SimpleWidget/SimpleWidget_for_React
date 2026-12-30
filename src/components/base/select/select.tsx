@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { SelectContext, useSelectContext, type SelectProps } from './select-context';
+import { SelectContext, type SelectProps } from './select-context';
 import '../../../theme/select.scss';
 import '../../../theme/icon.scss';
 
-export { SelectContext, useSelectContext };
+export { SelectContext };
 export type { SelectContextType } from './select-context';
 
 /**
