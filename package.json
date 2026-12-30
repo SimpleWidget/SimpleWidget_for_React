@@ -42,9 +42,14 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./style.css": "./dist/style.css",
     "./dist/style.css": "./dist/style.css",
@@ -55,7 +60,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build --mode lib && tsc -p tsconfig.lib.json",
+    "build": "tsc -b && vite build --mode lib && tsc -p tsconfig.lib.json && node scripts/strip-style-imports.mjs",
     "build:demo": "vite build --mode demo",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
