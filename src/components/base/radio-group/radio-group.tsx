@@ -1,50 +1,63 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-interface RadioGroupContextType {
-  modelValue: string | number;
+export interface RadioGroupContextType {
+  value: string | number;
   disabled: boolean;
-  setChange: (val: string | number) => void;
+  setValue: (val: string | number) => void;
 }
 
-const RadioGroupContext = createContext<RadioGroupContextType>({
-  modelValue: '',
-  disabled: false,
-  setChange: () => {},
-});
+export const RadioGroupContext = createContext<RadioGroupContextType | null>(null);
 
-interface RadioGroupProps {
+/**
+ * Access the closest `SRadioGroup` context.
+ */
+export const useRadioGroup = () => {
+  const context = useContext(RadioGroupContext);
+  if (!context) {
+    throw new Error('Radio must be used within RadioGroup');
+  }
+  return context;
+};
+
+export interface RadioGroupProps {
+  /**
+   * The selected value. `modelValue` is accepted as an alias for parity with
+   * the Vue implementation.
+   */
+  value?: string | number;
   modelValue?: string | number;
   disabled?: boolean;
   onChange?: (value: string | number) => void;
   children?: React.ReactNode;
 }
 
+/**
+ * RadioGroup — groups `SRadio` children and owns the selected value.
+ */
 export const SRadioGroup: React.FC<RadioGroupProps> = ({
-  modelValue = '',
+  value,
+  modelValue,
   disabled = false,
   onChange,
   children,
 }) => {
-  const [value, setValue] = useState(modelValue);
+  const controlled = value ?? modelValue ?? '';
+  const [localValue, setLocalValue] = useState<string | number>(controlled);
 
   useEffect(() => {
-    setValue(modelValue);
-  }, [modelValue]);
+    setLocalValue(controlled);
+  }, [controlled]);
 
-  const setChange = (val: string | number) => {
-    setValue(val);
+  const setValue = (val: string | number) => {
+    setLocalValue(val);
     onChange?.(val);
   };
 
   return (
-    <RadioGroupContext.Provider value={{ modelValue: value, disabled, setChange }}>
-      <div className="sw-radio-group">
-        {children}
-      </div>
+    <RadioGroupContext.Provider value={{ value: localValue, disabled, setValue }}>
+      <div className="sw-radio-group">{children}</div>
     </RadioGroupContext.Provider>
   );
 };
-
-export const useRadioGroupContext = () => useContext(RadioGroupContext);
 
 export default SRadioGroup;

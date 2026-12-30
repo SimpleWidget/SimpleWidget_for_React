@@ -1,7 +1,7 @@
 import React from 'react';
-import './box.scss';
+import '../../../theme/box.scss';
 
-interface BoxProps {
+export interface BoxProps {
   padding?: string | number;
   margin?: string | number;
   border?: boolean;

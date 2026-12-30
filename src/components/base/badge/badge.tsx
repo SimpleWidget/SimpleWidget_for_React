@@ -3,7 +3,7 @@ import '../../../theme/badge.scss';
 
 type BadgeType = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'default';
 
-interface BadgeProps {
+export interface BadgeProps {
   value?: string | number;
   max?: number;
   dot?: boolean;
@@ -51,7 +51,7 @@ const SBadge: React.FC<BadgeProps> = ({
   if (color) style.color = color;
 
   return (
-    <div className="sw-badge" style={style}>
+    <div className={classNames} style={style}>
       {children}
       {isShow && (
         <sup className={`sw-badge__content ${dot ? 'sw-badge__dot' : ''}`}>

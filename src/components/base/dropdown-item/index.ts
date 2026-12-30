@@ -1,2 +1,3 @@
-export { SDropdownItem } from './dropdown-item';
+import SDropdownItem from './dropdown-item';
+export { SDropdownItem };
 export default SDropdownItem;

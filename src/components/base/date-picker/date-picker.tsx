@@ -1,13 +1,17 @@
-import React, { useState, useMemo } from 'react';
-import { SInput } from '../input';
-import './date-picker.scss';
+import React, { useState, useEffect, useMemo } from 'react';
+import SInput from '../input/input';
+import '../../../theme/date-picker.scss';
 
-interface DatePickerProps {
+export interface DatePickerProps {
+  /** The selected date, formatted as `YYYY-M-D`. */
   value?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
 }
 
+/**
+ * DatePicker — an input that opens a calendar panel.
+ */
 const SDatePicker: React.FC<DatePickerProps> = ({
   value = '',
   onChange,
@@ -17,6 +21,10 @@ const SDatePicker: React.FC<DatePickerProps> = ({
   const [selectedDate, setSelectedDate] = useState(value);
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1);
+
+  useEffect(() => {
+    setSelectedDate(value);
+  }, [value]);
 
   const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
 

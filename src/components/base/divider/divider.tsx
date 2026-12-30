@@ -1,7 +1,7 @@
 import React from 'react';
-import './divider.scss';
+import '../../../theme/divider.scss';
 
-interface DividerProps {
+export interface DividerProps {
   direction?: 'horizontal' | 'vertical';
   color?: string;
 }

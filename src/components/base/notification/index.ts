@@ -1,2 +1,3 @@
-export { default as SNotification, showNotification } from './notification';
+import SNotification, { showNotification } from './notification';
+export { SNotification, showNotification };
 export default SNotification;

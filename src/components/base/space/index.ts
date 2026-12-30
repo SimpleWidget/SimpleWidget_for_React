@@ -1,2 +1,3 @@
-export { default as SSpace } from './space';
+import SSpace from './space';
+export { SSpace };
 export default SSpace;

@@ -1,2 +1,3 @@
-export { default as SCalendar } from './calendar';
+import SCalendar from './calendar';
+export { SCalendar };
 export default SCalendar;

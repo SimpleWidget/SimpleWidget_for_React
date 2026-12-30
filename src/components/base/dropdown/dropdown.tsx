@@ -1,26 +1,54 @@
-import React, { createContext, useContext, useState } from 'react';
-import '../dropdown/dropdown.scss';
+import React, { useState, type ReactNode } from 'react';
+import { DropdownContext } from './dropdown-context';
+import '../../../theme/dropdown.scss';
 
-interface DropdownContextType {
-  isShow: boolean;
-  setIsShow: (show: boolean) => void;
-}
+export { DropdownContext };
+export type { DropdownContextType } from './dropdown-context';
 
-const DropdownContext = createContext<DropdownContextType>({
-  isShow: false,
-  setIsShow: () => {},
-});
-
-interface DropdownProps {
+export interface DropdownProps {
+  /** How the dropdown is opened. */
   trigger?: 'hover' | 'click';
-  children?: React.ReactNode;
+  /**
+   * The trigger content. When omitted, the first child is used as the trigger
+   * and every remaining child is rendered inside the menu.
+   */
+  triggerContent?: ReactNode;
+  /**
+   * The dropdown content. It may also be a render function receiving a
+   * `close` callback (the React equivalent of Vue3's scoped slot).
+   */
+  children?: ReactNode | ((close: () => void) => ReactNode);
 }
 
+/**
+ * Flattens fragments so that `children[0]` / `children.slice(1)` keeps working
+ * when the consumer wraps the trigger / menu in a `<>...</>`.
+ */
+const flattenChildren = (children: ReactNode): ReactNode[] => {
+  const result: ReactNode[] = [];
+  React.Children.forEach(children, (child) => {
+    if (React.isValidElement(child) && child.type === React.Fragment) {
+      result.push(
+        ...flattenChildren((child.props as { children?: ReactNode }).children)
+      );
+    } else {
+      result.push(child);
+    }
+  });
+  return result;
+};
+
+/**
+ * Dropdown — shows a menu on hover or click.
+ */
 export const SDropdown: React.FC<DropdownProps> = ({
   trigger = 'hover',
+  triggerContent,
   children,
 }) => {
   const [isShow, setIsShow] = useState(false);
+
+  const close = () => setIsShow(false);
 
   const handleMouseEnter = () => {
     if (trigger === 'hover') {
@@ -40,52 +68,27 @@ export const SDropdown: React.FC<DropdownProps> = ({
     }
   };
 
+  const isRenderProp = typeof children === 'function';
+  const childList = isRenderProp ? [] : flattenChildren(children);
+  const triggerNode = triggerContent ?? childList[0];
+  const menuNodes = triggerContent ? childList : childList.slice(1);
+
   return (
-    <DropdownContext.Provider value={{ isShow, setIsShow }}>
+    <DropdownContext.Provider value={{ isShow, setIsShow, close }}>
       <div
         className={`sw-dropdown ${isShow ? 'sw-dropdown--show' : ''}`}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
         <div className="sw-dropdown__trigger" onClick={handleClick}>
-          {children && children[0]}
+          {triggerNode}
         </div>
-        {children && children[1] && (
-          <div className={`sw-dropdown__menu ${isShow ? 'sw-dropdown__menu--show' : ''}`}>
-            {children[1]}
-          </div>
-        )}
+        <div className={`sw-dropdown__menu ${isShow ? 'sw-dropdown__menu--show' : ''}`}>
+          {isRenderProp ? children(close) : menuNodes}
+        </div>
       </div>
     </DropdownContext.Provider>
   );
 };
 
-interface DropdownItemProps {
-  disabled?: boolean;
-  onClick?: () => void;
-  children?: React.ReactNode;
-}
-
-export const SDropdownItem: React.FC<DropdownItemProps> = ({
-  disabled = false,
-  onClick,
-  children,
-}) => {
-  const { setIsShow } = useContext(DropdownContext);
-
-  const handleClick = () => {
-    if (!disabled && onClick) {
-      onClick();
-      setIsShow(false);
-    }
-  };
-
-  return (
-    <div
-      className={`sw-dropdown__item ${disabled ? 'sw-dropdown__item--disabled' : ''}`}
-      onClick={handleClick}
-    >
-      {children}
-    </div>
-  );
-};
+export default SDropdown;

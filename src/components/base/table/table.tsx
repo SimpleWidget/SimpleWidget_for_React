@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import '../../../theme/table.scss';
+import '../../../theme/icon.scss';
 
-interface TableColumn {
+export interface TableColumn {
   key?: string;
   title: string;
   width?: string | number;
@@ -11,7 +12,7 @@ interface TableColumn {
   render?: (row: Record<string, any>, column: TableColumn, index: number) => any;
 }
 
-interface TableProps {
+export interface TableProps {
   data?: Record<string, any>[];
   columns?: TableColumn[];
   align?: 'left' | 'center' | 'right';
@@ -22,14 +23,20 @@ interface TableProps {
   num?: boolean;
   height?: string | number;
   maxHeight?: string | number;
+  /** Rendered inside the `<tfoot>` of the table. */
+  tfoot?: React.ReactNode;
+  /** Rendered instead of the default "no data" placeholder. */
+  empty?: React.ReactNode;
   onSelect?: (rows: Record<string, any>[]) => void;
   onRowClick?: (row: Record<string, any>, index: number) => void;
 }
 
+/**
+ * Table — renders a list of records as an HTML table.
+ */
 const STable: React.FC<TableProps> = ({
   data = [],
   columns = [],
-  align = 'left',
   border = false,
   stripe = false,
   hover = true,
@@ -37,6 +44,8 @@ const STable: React.FC<TableProps> = ({
   num = false,
   height,
   maxHeight,
+  tfoot,
+  empty,
   onSelect,
   onRowClick,
 }) => {
@@ -165,13 +174,16 @@ const STable: React.FC<TableProps> = ({
                 </tr>
               ))}
             </tbody>
+            {tfoot && <tfoot className="sw-table__foot">{tfoot}</tfoot>}
           </table>
           {formatData.length === 0 && (
             <div className="sw-table__empty">
-              <div className="sw-table__empty-content">
-                <i className="sw-icon sw-icon-files" />
-                <span>暂无数据</span>
-              </div>
+              {empty ?? (
+                <div className="sw-table__empty-content">
+                  <i className="sw-icon sw-icon-files" />
+                  <span>暂无数据</span>
+                </div>
+              )}
             </div>
           )}
         </div>

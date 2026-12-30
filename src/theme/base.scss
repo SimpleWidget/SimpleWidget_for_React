@@ -1,4 +1,5 @@
-@import './common/var-color.scss';
-@import './common/var-size.scss';
-@import './common/state.scss';
-@import './common/base.scss';
+// Aggregate theme entry — design tokens, icon glyphs and the icon font.
+// Importing this file once keeps the `@font-face` rule from being duplicated.
+@use './common/base.scss' as *;
+@use './icon.scss';
+@use './font-face.scss';

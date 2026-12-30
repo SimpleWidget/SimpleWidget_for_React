@@ -1,2 +1,3 @@
-export { default as SLoading } from './loading';
+import SLoading from './loading';
+export { SLoading };
 export default SLoading;

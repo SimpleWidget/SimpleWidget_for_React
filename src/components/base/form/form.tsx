@@ -1,17 +1,12 @@
-import React, { createContext, useContext } from 'react';
+import React from 'react';
+import { FormContext } from './form-context';
+import SFormItem from '../form-item/form-item';
+import '../../../theme/form.scss';
 
-interface FormContextType {
-  model: Record<string, any>;
-  labelWidth?: string | number;
-  labelPosition?: 'left' | 'top';
-}
+export { FormContext };
+export type { FormContextType } from './form-context';
 
-const FormContext = createContext<FormContextType>({
-  model: {},
-  labelPosition: 'left',
-});
-
-interface FormProps {
+export interface FormProps {
   model?: Record<string, any>;
   labelWidth?: string | number;
   labelPosition?: 'left' | 'top';
@@ -19,6 +14,10 @@ interface FormProps {
   children?: React.ReactNode;
 }
 
+/**
+ * Form — provides the form context (model / labelWidth / labelPosition) to
+ * every `SFormItem` rendered inside of it.
+ */
 export const SForm: React.FC<FormProps> = ({
   model = {},
   labelWidth = '80px',
@@ -43,30 +42,5 @@ export const SForm: React.FC<FormProps> = ({
   );
 };
 
-interface FormItemProps {
-  label?: string;
-  prop?: string;
-  children?: React.ReactNode;
-}
-
-export const SFormItem: React.FC<FormItemProps> = ({
-  label = '',
-  children,
-}) => {
-  const { labelWidth } = useContext(FormContext);
-
-  const width = typeof labelWidth === 'number' ? `${labelWidth}px` : labelWidth;
-
-  return (
-    <div className="sw-form__item">
-      {label && (
-        <label className="sw-form__item-label" style={{ width }}>
-          {label}
-        </label>
-      )}
-      <div className="sw-form__item-control">
-        {children}
-      </div>
-    </div>
-  );
-};
+export { SFormItem };
+export default SForm;

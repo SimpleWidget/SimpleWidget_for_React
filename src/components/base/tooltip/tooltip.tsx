@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import './tooltip.scss';
+import '../../../theme/tooltip.scss';
 
 type TooltipPosition = 'top' | 'bottom' | 'right' | 'left';
 type TooltipState = 'hover' | 'active' | 'always';
 
-interface TooltipProps {
+export interface TooltipProps {
   content?: string | number;
   position?: TooltipPosition;
   disabled?: boolean;

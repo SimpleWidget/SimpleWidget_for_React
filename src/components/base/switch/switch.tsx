@@ -1,7 +1,7 @@
 import React from 'react';
 import '../../../theme/switch.scss';
 
-interface SwitchProps {
+export interface SwitchProps {
   checked?: boolean;
   disabled?: boolean;
   activeColor?: string;
@@ -9,6 +9,9 @@ interface SwitchProps {
   onChange?: (value: boolean) => void;
 }
 
+/**
+ * Switch — a two state toggle.
+ */
 const SSwitch: React.FC<SwitchProps> = ({
   checked = false,
   disabled = false,
@@ -22,7 +25,7 @@ const SSwitch: React.FC<SwitchProps> = ({
     disabled ? 'sw-switch--disabled' : '',
   ].filter(Boolean).join(' ');
 
-  const style: React.CSSProperties = {};
+  const style: React.CSSProperties & Record<string, string> = {};
   if (checked && activeColor) style['--sw-switch-active-color'] = activeColor;
   if (!checked && inactiveColor) style['--sw-switch-inactive-color'] = inactiveColor;
 
@@ -32,7 +35,21 @@ const SSwitch: React.FC<SwitchProps> = ({
   };
 
   return (
-    <div className={classNames} style={style} onClick={handleClick}>
+    <div
+      className={classNames}
+      style={style}
+      role="switch"
+      aria-checked={checked}
+      aria-disabled={disabled}
+      tabIndex={disabled ? -1 : 0}
+      onClick={handleClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
+    >
       <span className="sw-switch__core" />
     </div>
   );

@@ -1,13 +1,21 @@
-import React, { useState, useMemo } from 'react';
-import './calendar.scss';
+import React, { useState, useEffect, useMemo } from 'react';
+import '../../../theme/calendar.scss';
 
-interface CalendarProps {
+export interface CalendarProps {
+  /** The selected date. */
   value?: Date;
   onChange?: (date: Date) => void;
 }
 
+/**
+ * Calendar — a month view used to pick a date.
+ */
 const SCalendar: React.FC<CalendarProps> = ({ value = new Date(), onChange }) => {
   const [currentDate, setCurrentDate] = useState(value);
+
+  useEffect(() => {
+    setCurrentDate(value);
+  }, [value]);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth() + 1;

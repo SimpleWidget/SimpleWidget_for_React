@@ -1,2 +1,3 @@
-export { SRadioGroup, useRadioGroupContext } from './radio-group';
+import SRadioGroup from './radio-group';
+export { SRadioGroup };
 export default SRadioGroup;

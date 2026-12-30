@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import '../../../theme/card.scss';
 
-interface CardProps {
+export interface CardProps {
   title?: string;
   round?: boolean;
   padding?: string | number;

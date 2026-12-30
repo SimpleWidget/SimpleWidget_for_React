@@ -1,37 +1,14 @@
-import React, { createContext, useContext, useState, useRef, useEffect, ReactNode } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { SelectContext, useSelectContext, type SelectProps } from './select-context';
 import '../../../theme/select.scss';
+import '../../../theme/icon.scss';
 
-interface SelectProps {
-  value?: string | number;
-  placeholder?: string;
-  disabled?: boolean;
-  clearable?: boolean;
-  filterable?: boolean;
-  size?: 'large' | 'middle' | 'small' | 'mini';
-  children?: ReactNode;
-  onChange?: (value: string | number) => void;
-  onClear?: () => void;
-  onVisibleChange?: (visible: boolean) => void;
-}
+export { SelectContext, useSelectContext };
+export type { SelectContextType } from './select-context';
 
-interface SelectContextType {
-  props: SelectProps;
-  visible: boolean;
-  filterText: string;
-  selectedLabel: string;
-  handleOptionClick: (value: string | number, label: string) => void;
-}
-
-const SelectContext = createContext<SelectContextType | null>(null);
-
-export const useSelectContext = () => {
-  const context = useContext(SelectContext);
-  if (!context) {
-    throw new Error('Option must be used within Select');
-  }
-  return context;
-};
-
+/**
+ * Select — a dropdown that shows the `SOption` children.
+ */
 const SSelect: React.FC<SelectProps> = ({
   value = '',
   placeholder = '请选择',
@@ -39,6 +16,7 @@ const SSelect: React.FC<SelectProps> = ({
   clearable = false,
   filterable = false,
   size = 'middle',
+  prefix,
   children,
   onChange,
   onClear,
@@ -52,8 +30,10 @@ const SSelect: React.FC<SelectProps> = ({
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (selectRef.current && !selectRef.current.contains(e.target as Node)) {
-        setVisible(false);
-        onVisibleChange?.(false);
+        setVisible((prev) => {
+          if (prev) onVisibleChange?.(false);
+          return false;
+        });
       }
     };
     document.addEventListener('click', handleClickOutside);
@@ -65,6 +45,22 @@ const SSelect: React.FC<SelectProps> = ({
     setVisible(false);
     setFilterText('');
     onChange?.(val);
+    onVisibleChange?.(false);
+  };
+
+  const handleToggle = () => {
+    if (disabled) return;
+    const next = !visible;
+    setVisible(next);
+    onVisibleChange?.(next);
+  };
+
+  const handleClear = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedLabel('');
+    setFilterText('');
+    onChange?.('');
+    onClear?.();
   };
 
   const showClear = clearable && !!value && !disabled;
@@ -93,18 +89,23 @@ const SSelect: React.FC<SelectProps> = ({
         visible,
         filterText,
         selectedLabel,
+        setFilterText,
         handleOptionClick,
       }}
     >
       <div ref={selectRef} className={classNames}>
-        <div className="sw-select__wrapper" onClick={() => !disabled && setVisible(!visible)}>
+        <div className="sw-select__wrapper" onClick={handleToggle}>
           <span className="sw-select__value">
-            <span className={wrapperClassName}>{placeholder}</span>
+            {prefix ? (
+              <span className="sw-select__prefix">{prefix}</span>
+            ) : (
+              <span className={wrapperClassName}>{placeholder}</span>
+            )}
             {selectedLabel && <span className="sw-select__label">{selectedLabel}</span>}
           </span>
           <span className="sw-select__suffix">
             {showClear ? (
-              <span className="sw-select__clear" onClick={(e) => { e.stopPropagation(); setSelectedLabel(''); onClear?.(); }}>
+              <span className="sw-select__clear" onClick={handleClear}>
                 <i className="sw-icon sw-icon-circle-close" />
               </span>
             ) : (
@@ -114,7 +115,20 @@ const SSelect: React.FC<SelectProps> = ({
             )}
           </span>
         </div>
-        {visible && <div className="sw-select__dropdown">{children}</div>}
+        {visible && (
+          <div className="sw-select__dropdown" onClick={(e) => e.stopPropagation()}>
+            {filterable && (
+              <input
+                className="sw-select__filter"
+                value={filterText}
+                placeholder="请输入关键字筛选"
+                autoFocus
+                onChange={(e) => setFilterText(e.target.value)}
+              />
+            )}
+            {children}
+          </div>
+        )}
       </div>
     </SelectContext.Provider>
   );

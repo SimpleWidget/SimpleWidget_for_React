@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { SButton } from '../button';
-import './confirm-box.scss';
+import '../../../theme/confirm-box.scss';
 
-interface ConfirmBoxProps {
+export interface ConfirmBoxProps {
   show?: boolean;
   title?: string;
   content?: string;

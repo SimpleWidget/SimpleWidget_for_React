@@ -1,2 +1,3 @@
-export { default as SBackTop } from './back-top';
+import SBackTop from './back-top';
+export { SBackTop };
 export default SBackTop;

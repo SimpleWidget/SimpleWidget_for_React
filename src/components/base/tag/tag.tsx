@@ -1,10 +1,11 @@
 import React from 'react';
 import '../../../theme/tag.scss';
+import '../../../theme/icon.scss';
 
 type TagType = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'default';
 type TagSize = 'large' | 'middle' | 'small' | 'mini';
 
-interface TagProps {
+export interface TagProps {
   type?: TagType;
   size?: TagSize;
   close?: boolean;

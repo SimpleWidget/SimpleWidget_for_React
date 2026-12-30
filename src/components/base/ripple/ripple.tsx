@@ -1,33 +1,43 @@
 import React, { useRef } from 'react';
-import './ripple.scss';
+import '../../../theme/ripple.scss';
 
 type RippleType = 'default' | 'primary' | 'success' | 'danger' | 'warning' | 'info';
 
-interface RippleProps {
+export interface RippleProps {
   ripplesColor?: string;
+  /** The duration of the ripple animation in milliseconds. */
   duration?: number;
   type?: RippleType;
   disabled?: boolean;
+  /** The opacity of the ripple when it appears. */
+  startOpacity?: number;
+  /** The opacity of the ripple when it disappears. */
+  endOpacity?: number;
   children?: React.ReactNode;
 }
 
+const COLOR_LIST: Record<string, string> = {
+  default: '#f0f0f0',
+  primary: '#2d5af1',
+  success: '#52b35e',
+  danger: '#ff0200',
+  warning: '#fcc202',
+  info: '#1d1d1f',
+};
+
+/**
+ * Ripple — adds a material style ripple effect to its children.
+ */
 const SRipple: React.FC<RippleProps> = ({
   ripplesColor = '',
   duration = 400,
   type = 'default',
   disabled = false,
+  startOpacity = 0.6,
+  endOpacity = 0,
   children,
 }) => {
   const rippleRef = useRef<HTMLDivElement>(null);
-
-  const COLOR_LIST: Record<string, string> = {
-    default: '#f0f0f0',
-    primary: '#2d5af1',
-    success: '#52b35e',
-    danger: '#ff0200',
-    warning: '#fcc202',
-    info: '#1d1d1f',
-  };
 
   const handleClick = (e: React.MouseEvent) => {
     if (disabled) return;
@@ -43,6 +53,9 @@ const SRipple: React.FC<RippleProps> = ({
     rippleEl.style.left = `${x}px`;
     rippleEl.style.top = `${y}px`;
     rippleEl.style.background = color;
+    rippleEl.style.animationDuration = `${duration}ms`;
+    rippleEl.style.setProperty('--sw-ripple-start-opacity', String(startOpacity));
+    rippleEl.style.setProperty('--sw-ripple-end-opacity', String(endOpacity));
 
     if (rippleRef.current) {
       rippleRef.current.appendChild(rippleEl);

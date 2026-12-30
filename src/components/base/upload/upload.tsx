@@ -1,21 +1,47 @@
-import React, { useRef, useState } from 'react';
-import './upload.scss';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
+import '../../../theme/upload.scss';
 
-interface UploadProps {
+export interface UploadProps {
   accept?: string;
   multiple?: boolean;
+  /** The maximum number of files that can be uploaded. `0` means no limit. */
   limit?: number;
+  /** Fired when the user picks files. */
   onChange?: (files: FileList) => void;
+  /** Fired when the selected files exceed `limit`. */
+  onExceed?: (files: FileList, current: number) => void;
 }
 
+/**
+ * Upload — picks files and previews them.
+ *
+ * The object URLs created for the previews are revoked when a file is removed
+ * and when the component unmounts.
+ */
 const SUpload: React.FC<UploadProps> = ({
   accept = '*',
   multiple = false,
   limit = 3,
   onChange,
+  onExceed,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileList, setFileList] = useState<string[]>([]);
+  const [message, setMessage] = useState('');
+  const urlsRef = useRef<string[]>([]);
+
+  const revoke = useCallback((url: string) => {
+    URL.revokeObjectURL(url);
+    urlsRef.current = urlsRef.current.filter((item) => item !== url);
+  }, []);
+
+  useEffect(() => {
+    const urls = urlsRef.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urlsRef.current = [];
+    };
+  }, []);
 
   const handleClick = () => {
     inputRef.current?.click();
@@ -23,18 +49,31 @@ const SUpload: React.FC<UploadProps> = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (files) {
-      onChange?.(files);
-      const newUrls: string[] = [];
-      Array.from(files).forEach(file => {
-        const url = URL.createObjectURL(file);
-        newUrls.push(url);
-      });
-      setFileList([...fileList, ...newUrls]);
+    // Allow the same file to be picked again.
+    e.target.value = '';
+    if (!files || files.length === 0) return;
+
+    if (limit > 0 && fileList.length + files.length > limit) {
+      setMessage(`最多只能上传 ${limit} 个文件`);
+      onExceed?.(files, fileList.length);
+      return;
     }
+
+    setMessage('');
+    onChange?.(files);
+
+    const newUrls: string[] = [];
+    Array.from(files).forEach((file) => {
+      const url = URL.createObjectURL(file);
+      newUrls.push(url);
+    });
+    urlsRef.current = [...urlsRef.current, ...newUrls];
+    setFileList([...fileList, ...newUrls]);
   };
 
   const handleRemove = (index: number) => {
+    const url = fileList[index];
+    if (url) revoke(url);
     const newList = [...fileList];
     newList.splice(index, 1);
     setFileList(newList);
@@ -54,10 +93,11 @@ const SUpload: React.FC<UploadProps> = ({
         <span className="sw-upload__icon">+</span>
       </div>
       <span className="sw-upload__tip">点击上传</span>
+      {message && <span className="sw-upload__message">{message}</span>}
       {fileList.length > 0 && (
         <div className="sw-upload__list">
           {fileList.map((url, index) => (
-            <div key={index} className="sw-upload__item">
+            <div key={url} className="sw-upload__item">
               <img src={url} alt="" />
               <span className="sw-upload__remove" onClick={() => handleRemove(index)}>✕</span>
             </div>

@@ -1,2 +1,3 @@
-export { default as SImage } from './image';
+import SImage from './image';
+export { SImage };
 export default SImage;

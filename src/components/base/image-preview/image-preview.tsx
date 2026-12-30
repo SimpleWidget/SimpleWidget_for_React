@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import './image-preview.scss';
+import '../../../theme/image-preview.scss';
 
-interface ImagePreviewProps {
+export interface ImagePreviewProps {
   src?: string;
 }
 

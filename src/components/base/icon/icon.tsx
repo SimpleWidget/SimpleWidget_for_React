@@ -1,6 +1,7 @@
 import React from 'react';
+import '../../../theme/icon.scss';
 
-interface IconProps {
+export interface IconProps {
   name: string;
 }
 

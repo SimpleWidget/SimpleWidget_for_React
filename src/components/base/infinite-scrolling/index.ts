@@ -1,2 +1,3 @@
-export { default as SInfiniteScrolling } from './infinite-scrolling';
+import SInfiniteScrolling from './infinite-scrolling';
+export { SInfiniteScrolling };
 export default SInfiniteScrolling;

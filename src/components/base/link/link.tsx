@@ -1,10 +1,10 @@
 import React from 'react';
-import './link.scss';
+import '../../../theme/link.scss';
 
 type LinkType = 'primary' | 'success' | 'warning' | 'danger' | 'info';
 type LinkUnderline = 'always' | 'hover' | 'never';
 
-interface LinkProps {
+export interface LinkProps {
   type?: LinkType;
   underline?: LinkUnderline;
   disabled?: boolean;

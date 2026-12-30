@@ -1,2 +1,3 @@
-export { default as SIcon } from './icon';
+import SIcon from './icon';
+export { SIcon };
 export default SIcon;

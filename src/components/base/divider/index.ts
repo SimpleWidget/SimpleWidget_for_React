@@ -1,2 +1,3 @@
-export { default as SDivider } from './divider';
+import SDivider from './divider';
+export { SDivider };
 export default SDivider;

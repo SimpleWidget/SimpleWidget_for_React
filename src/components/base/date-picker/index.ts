@@ -1,2 +1,3 @@
-export { default as SDatePicker } from './date-picker';
+import SDatePicker from './date-picker';
+export { SDatePicker };
 export default SDatePicker;
