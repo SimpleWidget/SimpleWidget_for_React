@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A public API entry point (`src/index.ts`) with named exports and the
   prop types of every component.
 - A library build (`pnpm build`) that emits an ES module bundle, a CommonJS
-  bundle, the type declarations and a single ready to use stylesheet.
+  bundle, the type declarations (an ESM and a CommonJS flavour) and a single
+  ready to use stylesheet.
 - `showMessage` and `showNotification` imperative helpers that render through
   React instead of interpolating user content into HTML.
 - A Vitest + Testing Library test suite covering every component family.
