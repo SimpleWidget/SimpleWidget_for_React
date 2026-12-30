@@ -1,18 +1,18 @@
-@import './common/base.scss';
+@use './common/base.scss' as *;
 
 $selectSize: (
   (name: 'large',
     height: $large,
-    fontSize: 15px),
+    fontSize: $fontSizeLarge),
   (name: 'middle',
     height: $middle,
-    fontSize: 14px),
+    fontSize: $fontSizeMiddle),
   (name: 'small',
     height: $small,
-    fontSize: 13px),
+    fontSize: $fontSizeSmall),
   (name: 'mini',
     height: $mini,
-    fontSize: 12px)
+    fontSize: $fontSizeMini)
 );
 
 .sw-select {
@@ -90,6 +90,28 @@ $selectSize: (
 
     &:hover {
       color: #909399;
+    }
+  }
+
+  &__prefix {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 4px;
+    color: #c0c4cc;
+  }
+
+  &__filter {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: none;
+    border-bottom: 1px solid #ebeef5;
+    outline: none;
+    font-size: 14px;
+    color: $fontDefault;
+
+    &::placeholder {
+      color: #b1b1b1;
     }
   }
 

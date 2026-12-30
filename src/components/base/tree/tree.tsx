@@ -1,62 +1,135 @@
-import React, { useState } from 'react';
-import './tree.scss';
+import React, { useState, useMemo, useCallback } from 'react';
+import {
+  TreeContext,
+  getNodeKey,
+  type TreeNodeData,
+} from './tree-context';
+import '../../../theme/tree.scss';
 
-interface TreeNode {
-  label: string;
-  children?: TreeNode[];
-  disabled?: boolean;
-}
+export { TreeContext };
+export type { TreeContextType, TreeNodeData } from './tree-context';
 
-interface TreeProps {
-  data?: TreeNode[];
+export interface TreeProps {
+  /** The nodes rendered by the tree. */
+  data?: TreeNodeData[];
+  /** Renders a checkbox in front of every node. */
   showCheckbox?: boolean;
+  /** Expands every node on the first render. */
   defaultExpandAll?: boolean;
-  onSelect?: (node: TreeNode) => void;
+  /** The keys of the checked nodes. */
+  defaultCheckedKeys?: string[];
+  onSelect?: (node: TreeNodeData) => void;
+  onCheck?: (keys: string[], node: TreeNodeData) => void;
+  children?: React.ReactNode;
 }
 
-const STree: React.FC<TreeProps> = ({
+const collectKeys = (nodes: TreeNodeData[]): string[] =>
+  nodes.flatMap((node) => [getNodeKey(node), ...collectKeys(node.children ?? [])]);
+
+/**
+ * Tree — renders a hierarchy of nodes.
+ *
+ * Both the data driven nodes and the `STreeNode` children share the same
+ * expansion scheme: the key of a node is `key ?? label`.
+ */
+export const STree: React.FC<TreeProps> = ({
   data = [],
   showCheckbox = false,
   defaultExpandAll = false,
+  defaultCheckedKeys = [],
   onSelect,
+  onCheck,
+  children,
 }) => {
-  const [expandedKeys, setExpandedKeys] = useState<string[]>(defaultExpandAll ? data.map((_, i) => String(i)) : []);
+  const [expandedKeys, setExpandedKeys] = useState<string[]>(() =>
+    defaultExpandAll ? collectKeys(data) : []
+  );
+  const [checkedKeys, setCheckedKeys] = useState<string[]>(defaultCheckedKeys);
+  const [syncedExpandAll, setSyncedExpandAll] = useState(defaultExpandAll);
 
-  const toggleExpand = (key: string) => {
-    setExpandedKeys(prev =>
-      prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
+  // `defaultExpandAll` only seeds the initial state — when it is toggled the
+  // expansion is recomputed.
+  if (defaultExpandAll !== syncedExpandAll) {
+    setSyncedExpandAll(defaultExpandAll);
+    setExpandedKeys(defaultExpandAll ? collectKeys(data) : []);
+  }
+
+  const toggleExpand = useCallback((key: string) => {
+    setExpandedKeys((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
     );
-  };
+  }, []);
 
-  const handleSelect = (node: TreeNode) => {
-    onSelect?.(node);
-  };
+  const handleSelect = useCallback(
+    (node: TreeNodeData) => {
+      onSelect?.(node);
+    },
+    [onSelect]
+  );
 
-  const renderNode = (node: TreeNode, index: string, parentIndex = '') => {
-    const key = parentIndex ? `${parentIndex}-${index}` : index;
-    const hasChildren = node.children && node.children.length > 0;
-    const isExpanded = expandedKeys.includes(key);
+  const handleCheck = useCallback(
+    (key: string, checked: boolean) => {
+      setCheckedKeys((prev) => {
+        const next = checked
+          ? prev.includes(key)
+            ? prev
+            : [...prev, key]
+          : prev.filter((k) => k !== key);
+        onCheck?.(next, { label: key, key });
+        return next;
+      });
+    },
+    [onCheck]
+  );
+
+  const contextValue = useMemo(
+    () => ({ showCheckbox, expandedKeys, checkedKeys, toggleExpand, handleSelect, handleCheck }),
+    [showCheckbox, expandedKeys, checkedKeys, toggleExpand, handleSelect, handleCheck]
+  );
+
+  const renderDataNode = (node: TreeNodeData): React.ReactNode => {
+    const nodeKey = getNodeKey(node);
+    const hasChildren = !!node.children && node.children.length > 0;
+    const isExpanded = expandedKeys.includes(nodeKey);
+    const isChecked = checkedKeys.includes(nodeKey);
 
     return (
-      <div key={key} className="sw-tree__node">
-        <div className="sw-tree__node-content" onClick={() => handleSelect(node)}>
+      <div className="sw-tree__node" key={nodeKey}>
+        <div
+          className={`sw-tree__node-content ${node.disabled ? 'sw-tree__node-content--disabled' : ''}`}
+          onClick={() => {
+            if (!node.disabled) handleSelect(node);
+          }}
+        >
           {hasChildren && (
             <span
               className={`sw-tree__arrow ${isExpanded ? 'sw-tree__arrow--expanded' : ''}`}
               onClick={(e) => {
                 e.stopPropagation();
-                toggleExpand(key);
+                toggleExpand(nodeKey);
               }}
             >
               ▶
             </span>
           )}
-          {showCheckbox && <span className="sw-tree__checkbox">☐</span>}
+          {showCheckbox && (
+            <input
+              type="checkbox"
+              className="sw-tree__checkbox"
+              checked={isChecked}
+              disabled={node.disabled}
+              onChange={(e) => {
+                e.stopPropagation();
+                if (node.disabled) return;
+                handleCheck(nodeKey, e.target.checked);
+              }}
+            />
+          )}
           <span className="sw-tree__label">{node.label}</span>
         </div>
         {hasChildren && isExpanded && (
           <div className="sw-tree__children">
-            {node.children!.map((child, childIndex) => renderNode(child, String(childIndex), key))}
+            {node.children!.map((child) => renderDataNode(child))}
           </div>
         )}
       </div>
@@ -64,9 +137,12 @@ const STree: React.FC<TreeProps> = ({
   };
 
   return (
-    <div className="sw-tree">
-      {data.map((node, index) => renderNode(node, String(index)))}
-    </div>
+    <TreeContext.Provider value={contextValue}>
+      <div className="sw-tree" role="tree">
+        {data.map((node) => renderDataNode(node))}
+        {children}
+      </div>
+    </TreeContext.Provider>
   );
 };
 

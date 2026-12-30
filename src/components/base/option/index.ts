@@ -1,2 +1,3 @@
-export { default as SOption } from './option';
+import SOption from './option';
+export { SOption };
 export default SOption;

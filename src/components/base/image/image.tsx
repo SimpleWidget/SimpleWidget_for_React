@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import './image.scss';
+import '../../../theme/image.scss';
 
-interface ImageProps {
+export interface ImageProps {
   src?: string;
   alt?: string;
   width?: string | number;

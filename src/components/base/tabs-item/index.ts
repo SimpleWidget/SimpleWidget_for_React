@@ -1,2 +1,3 @@
-export { default as STabsItem } from './tabs-item';
+import STabsItem from './tabs-item';
+export { STabsItem };
 export default STabsItem;

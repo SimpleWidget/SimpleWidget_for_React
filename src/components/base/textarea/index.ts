@@ -1,2 +1,3 @@
-export { default as STextarea } from './textarea';
+import STextarea from './textarea';
+export { STextarea };
 export default STextarea;

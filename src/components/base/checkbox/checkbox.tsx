@@ -1,7 +1,12 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { useContext } from 'react';
+import { CheckboxGroupContext } from '../checkbox-group/checkbox-group';
 import '../../../theme/checkbox.scss';
 
-interface CheckboxProps {
+export interface CheckboxProps {
+  /**
+   * The checked state when used standalone. Inside a `SCheckboxGroup` the
+   * group owns the state and `label` identifies the option.
+   */
   value?: boolean | string[];
   label?: string | number | boolean;
   disabled?: boolean;
@@ -11,44 +16,11 @@ interface CheckboxProps {
   onChange?: (value: boolean | string[]) => void;
 }
 
-interface CheckboxGroupContextType {
-  value: string[];
-  disabled: boolean;
-  setValue: (val: string[]) => void;
-}
-
-const CheckboxGroupContext = createContext<CheckboxGroupContextType | null>(null);
-
-export const useCheckboxGroup = () => {
-  const context = useContext(CheckboxGroupContext);
-  if (!context) {
-    throw new Error('Checkbox must be used within CheckboxGroup');
-  }
-  return context;
-};
-
-export const CheckboxGroup: React.FC<{
-  value?: string[];
-  disabled?: boolean;
-  onChange?: (value: string[]) => void;
-  children?: React.ReactNode;
-}> = ({ value = [], disabled = false, onChange, children }) => {
-  const [localValue, setLocalValue] = useState<string[]>(value);
-
-  const setValue = (val: string[]) => {
-    setLocalValue(val);
-    onChange?.(val);
-  };
-
-  return (
-    <CheckboxGroupContext.Provider value={{ value: localValue, disabled, setValue }}>
-      <div className="sw-checkbox-group">{children}</div>
-    </CheckboxGroupContext.Provider>
-  );
-};
-
+/**
+ * Checkbox — a single checkbox, optionally part of a `SCheckboxGroup`.
+ */
 const SCheckbox: React.FC<CheckboxProps> = ({
-  value,
+  value = false,
   label,
   disabled = false,
   border = false,
@@ -64,7 +36,7 @@ const SCheckbox: React.FC<CheckboxProps> = ({
     : value === true;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (isInGroup) {
+    if (isInGroup && groupContext) {
       const arr = [...groupContext.value];
       if (e.target.checked) {
         arr.push(label as string);
@@ -94,7 +66,7 @@ const SCheckbox: React.FC<CheckboxProps> = ({
       <input
         type="checkbox"
         className="sw-checkbox__input"
-        value={label}
+        value={label === undefined ? undefined : String(label)}
         checked={isChecked}
         disabled={isDisabled}
         onChange={handleChange}

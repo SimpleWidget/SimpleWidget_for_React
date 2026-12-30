@@ -1,2 +1,3 @@
-export { default as SConfirmBox } from './confirm-box';
+import SConfirmBox from './confirm-box';
+export { SConfirmBox };
 export default SConfirmBox;

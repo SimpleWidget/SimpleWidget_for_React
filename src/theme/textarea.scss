@@ -1,4 +1,4 @@
-@import './common/base.scss';
+@use './common/base.scss' as *;
 
 .sw-textarea {
   position: relative;
@@ -28,7 +28,7 @@
     }
 
     &:hover:not(:focus):not(:disabled) {
-      border-color: darken($default, 10%);
+      border-color: $activeDefault;
     }
   }
 

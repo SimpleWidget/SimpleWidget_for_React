@@ -1,2 +1,3 @@
-export { default as SInputNumber } from './input-number';
+import SInputNumber from './input-number';
+export { SInputNumber };
 export default SInputNumber;

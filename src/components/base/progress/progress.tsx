@@ -1,7 +1,7 @@
 import React from 'react';
 import '../../../theme/progress.scss';
 
-interface ProgressProps {
+export interface ProgressProps {
   percentage?: number;
   type?: 'default' | 'primary' | 'success' | 'danger' | 'warning' | 'info';
   height?: string | number;

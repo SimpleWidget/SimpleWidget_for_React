@@ -1,87 +1,73 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { useState } from 'react';
+import { TabsContext } from './tabs-context';
+import STabsItem from '../tabs-item/tabs-item';
 import '../../../theme/tabs.scss';
 
-interface TabsContextType {
-  activeName: string | number;
-  changeTab: (name: string | number) => void;
-}
+export { TabsContext };
+export type { TabsContextType } from './tabs-context';
 
-const TabsContext = createContext<TabsContextType | null>(null);
-
-export const useTabsContext = () => {
-  const context = useContext(TabsContext);
-  if (!context) {
-    throw new Error('TabsItem must be used within Tabs');
-  }
-  return context;
-};
-
-interface TabsProps {
+export interface TabsProps {
+  /** The name of the active tab. */
   value?: string | number;
+  /** Alias of `value`, for parity with the Vue implementation. */
+  modelValue?: string | number;
   children?: React.ReactNode;
   onChange?: (name: string | number) => void;
 }
 
-export const Tabs: React.FC<TabsProps> = ({
-  value = 0,
+/**
+ * Tabs — renders the navigation of every `STabsItem` child inside
+ * `.sw-tabs__head` and the content of the active one inside `.sw-tabs__body`.
+ */
+export const STabs: React.FC<TabsProps> = ({
+  value,
+  modelValue,
   children,
   onChange,
 }) => {
-  const [activeName, setActiveName] = useState<string | number>(value);
+  const controlled = value ?? modelValue ?? 0;
+  const [activeName, setActiveName] = useState<string | number>(controlled);
+  const [syncedValue, setSyncedValue] = useState<string | number>(controlled);
+
+  // Follow the `value` prop when it changes.
+  if (controlled !== syncedValue) {
+    setSyncedValue(controlled);
+    setActiveName(controlled);
+  }
 
   const changeTab = (name: string | number) => {
     setActiveName(name);
     onChange?.(name);
   };
 
+  const items = React.Children.toArray(children).filter(React.isValidElement);
+
+  const clone = (child: React.ReactNode, render: 'nav' | 'panel') => {
+    if (!React.isValidElement(child)) return null;
+    return React.cloneElement(child as React.ReactElement<{ render?: string }>, {
+      render,
+    });
+  };
+
   return (
     <TabsContext.Provider value={{ activeName, changeTab }}>
       <div className="sw-tabs">
-        <div className="sw-tabs__head">
-          {React.Children.map(children, (child, index) => {
-            if (React.isValidElement(child)) {
-              return React.cloneElement(child as React.ReactElement<any>, { isTab: true });
-            }
-            return child;
-          })}
+        <div className="sw-tabs__head" role="tablist">
+          <div className="sw-tabs__navs">
+            {items.map((item, index) => (
+              <React.Fragment key={index}>{clone(item, 'nav')}</React.Fragment>
+            ))}
+          </div>
+        </div>
+        <div className="sw-tabs__body">
+          {items.map((item, index) => (
+            <React.Fragment key={index}>{clone(item, 'panel')}</React.Fragment>
+          ))}
         </div>
       </div>
     </TabsContext.Provider>
   );
 };
 
-interface TabsItemProps {
-  label: string;
-  name?: string | number;
-  children?: React.ReactNode;
-  isTab?: boolean;
-}
-
-export const TabsItem: React.FC<TabsItemProps> = ({
-  label,
-  name = 0,
-  children,
-  isTab,
-}) => {
-  const context = useTabsContext();
-  const isActive = context.activeName === name;
-
-  if (isTab) {
-    return (
-      <div
-        className={`sw-tabs__nav-item ${isActive ? 'sw-tabs__nav-item--active' : ''}`}
-        onClick={() => context.changeTab(name)}
-      >
-        {label}
-      </div>
-    );
-  }
-
-  if (isActive) {
-    return <div className="sw-tabs__panel sw-tabs__panel--active">{children}</div>;
-  }
-
-  return null;
-};
-
-export default Tabs;
+export { STabsItem };
+export default STabs;

@@ -1,7 +1,7 @@
 import React from 'react';
-import './input-number.scss';
+import '../../../theme/input-number.scss';
 
-interface InputNumberProps {
+export interface InputNumberProps {
   value?: number;
   onChange?: (value: number) => void;
   min?: number;

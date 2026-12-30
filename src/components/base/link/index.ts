@@ -1,2 +1,3 @@
-export { default as SLink } from './link';
+import SLink from './link';
+export { SLink };
 export default SLink;

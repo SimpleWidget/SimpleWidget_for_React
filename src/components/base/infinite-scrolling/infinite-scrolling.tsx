@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
-import './infinite-scrolling.scss';
+import '../../../theme/infinite-scrolling.scss';
 
-interface InfiniteScrollingProps {
+export interface InfiniteScrollingProps {
   distance?: number;
   onLoadMore?: () => void;
   loading?: React.ReactNode;

@@ -1,7 +1,18 @@
+// The sizes of the design system.
+//
+// Every value is taken verbatim from `design-tokens/tokens.json`.
+
+// 组件高度
 $large: 40px;
 $middle: 35px;
 $small: 30px;
 $mini: 25px;
+
+// 字号
+$fontSizeLarge: 15px;
+$fontSizeMiddle: 14px;
+$fontSizeSmall: 13px;
+$fontSizeMini: 12px;
 
 // 基础圆角大小
 $basicRadiusSize: 2px;

@@ -1,2 +1,3 @@
-export { default as SWatermark } from './watermark';
+import SWatermark from './watermark';
+export { SWatermark };
 export default SWatermark;

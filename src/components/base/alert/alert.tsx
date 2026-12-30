@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import '../../../theme/alert.scss';
 
-interface AlertProps {
+export interface AlertProps {
   type?: 'default' | 'primary' | 'success' | 'danger' | 'warning' | 'info';
   title?: string;
   close?: boolean;

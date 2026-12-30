@@ -1,2 +1,3 @@
-export { SFormItem } from './form-item';
+import SFormItem from './form-item';
+export { SFormItem };
 export default SFormItem;

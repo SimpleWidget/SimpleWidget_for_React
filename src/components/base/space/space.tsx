@@ -1,7 +1,7 @@
 import React from 'react';
-import './space.scss';
+import '../../../theme/space.scss';
 
-interface SpaceProps {
+export interface SpaceProps {
   size?: 'small' | 'middle' | 'large';
   direction?: 'horizontal' | 'vertical';
   children?: React.ReactNode;

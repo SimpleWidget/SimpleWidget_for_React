@@ -1,2 +1,3 @@
-export { default as SSlider } from './slider';
+import SSlider from './slider';
+export { SSlider };
 export default SSlider;

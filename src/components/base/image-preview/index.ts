@@ -1,2 +1,3 @@
-export { default as SImagePreview } from './image-preview';
+import SImagePreview from './image-preview';
+export { SImagePreview };
 export default SImagePreview;

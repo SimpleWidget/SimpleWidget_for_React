@@ -1,7 +1,7 @@
 import React from 'react';
-import './layout.scss';
+import '../../../theme/layout.scss';
 
-interface LayoutProps {
+export interface LayoutProps {
   direction?: 'horizontal' | 'vertical';
   children?: React.ReactNode;
 }

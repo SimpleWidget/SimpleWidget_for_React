@@ -1,2 +1,3 @@
-export { default as SBreadcrumbItem } from './breadcrumb-item';
+import SBreadcrumbItem from './breadcrumb-item';
+export { SBreadcrumbItem };
 export default SBreadcrumbItem;

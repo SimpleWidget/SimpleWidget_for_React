@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
-import './watermark.scss';
+import '../../../theme/watermark.scss';
 
-interface WatermarkProps {
+export interface WatermarkProps {
   text?: string;
   gap?: number;
   children?: React.ReactNode;

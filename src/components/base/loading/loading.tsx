@@ -1,7 +1,7 @@
 import React from 'react';
-import './loading.scss';
+import '../../../theme/loading.scss';
 
-interface LoadingProps {
+export interface LoadingProps {
   visible?: boolean;
   text?: string;
   color?: string;

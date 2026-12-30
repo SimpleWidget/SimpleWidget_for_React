@@ -1,13 +1,78 @@
 {
   "name": "simplewidget-for-react",
-  "private": true,
-  "version": "0.0.0",
+  "private": false,
+  "version": "0.1.0",
+  "description": "A cross framework UI component library — React implementation of SimpleWidget.",
+  "license": "MIT",
+  "author": "Coan <cheungkooho@gmail.com>",
+  "contributors": [
+    "Tyh2001 <https://github.com/Tyh2001>"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SimpleWidget/SimpleWidget_for_React.git"
+  },
+  "homepage": "https://github.com/SimpleWidget/SimpleWidget_for_React#readme",
+  "bugs": {
+    "url": "https://github.com/SimpleWidget/SimpleWidget_for_React/issues"
+  },
+  "keywords": [
+    "react",
+    "ui",
+    "components",
+    "component-library",
+    "simplewidget",
+    "fighting-design",
+    "design-system",
+    "typescript"
+  ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./style.css": "./dist/style.css",
+    "./dist/style.css": "./dist/style.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build --mode lib && tsc -p tsconfig.lib.json && node scripts/strip-style-imports.mjs",
+    "build:demo": "vite build --mode demo",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage"
+  },
+  "peerDependencies": {
+    "react": ">=17.0.0",
+    "react-dom": ">=17.0.0"
   },
   "dependencies": {
     "react": "^19.2.5",
@@ -15,6 +80,10 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^24.12.2",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -23,9 +92,14 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.5.0",
+    "jsdom": "^27.0.0",
     "sass-embedded": "^1.99.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",
-    "vite": "^8.0.10"
+    "vite": "^8.0.10",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

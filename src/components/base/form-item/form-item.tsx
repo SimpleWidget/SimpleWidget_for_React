@@ -1,17 +1,21 @@
-import React, { useContext } from 'react';
-import { FormContext } from '../form';
+import React from 'react';
+import { useFormContext } from '../form/form-context';
 
-interface FormItemProps {
+export interface FormItemProps {
   label?: string;
   prop?: string;
   children?: React.ReactNode;
 }
 
+/**
+ * FormItem — a single labelled row of a `SForm`.
+ */
 export const SFormItem: React.FC<FormItemProps> = ({
   label = '',
   children,
 }) => {
-  const { labelWidth } = useContext(FormContext);
+  const { labelWidth } = useFormContext();
+
   const width = typeof labelWidth === 'number' ? `${labelWidth}px` : labelWidth;
 
   return (

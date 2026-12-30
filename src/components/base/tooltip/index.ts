@@ -1,2 +1,3 @@
-export { default as STooltip } from './tooltip';
+import STooltip from './tooltip';
+export { STooltip };
 export default STooltip;

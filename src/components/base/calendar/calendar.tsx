@@ -1,13 +1,24 @@
 import React, { useState, useMemo } from 'react';
-import './calendar.scss';
+import '../../../theme/calendar.scss';
 
-interface CalendarProps {
+export interface CalendarProps {
+  /** The selected date. */
   value?: Date;
   onChange?: (date: Date) => void;
 }
 
+/**
+ * Calendar — a month view used to pick a date.
+ */
 const SCalendar: React.FC<CalendarProps> = ({ value = new Date(), onChange }) => {
   const [currentDate, setCurrentDate] = useState(value);
+  const [syncedValue, setSyncedValue] = useState(value.getTime());
+
+  // Follow the `value` prop when it changes.
+  if (value.getTime() !== syncedValue) {
+    setSyncedValue(value.getTime());
+    setCurrentDate(value);
+  }
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth() + 1;

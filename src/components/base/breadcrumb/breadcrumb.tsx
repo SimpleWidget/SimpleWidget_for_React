@@ -1,44 +1,28 @@
 import React from 'react';
+import { BreadcrumbContext } from './breadcrumb-context';
 import '../../../theme/breadcrumb.scss';
 
-interface BreadcrumbProps {
+export { BreadcrumbContext };
+export type { BreadcrumbContextType } from './breadcrumb-context';
+
+export interface BreadcrumbProps {
+  /** The separator rendered between two items. */
   separator?: string;
   children?: React.ReactNode;
 }
 
-const SBreadcrumb: React.FC<BreadcrumbProps> = ({
+/**
+ * Breadcrumb — renders a navigation trail of `SBreadcrumbItem`s.
+ */
+export const SBreadcrumb: React.FC<BreadcrumbProps> = ({
   separator = '/',
   children,
 }) => {
   return (
-    <div className="sw-breadcrumb">
-      {children}
-    </div>
+    <BreadcrumbContext.Provider value={{ separator }}>
+      <div className="sw-breadcrumb">{children}</div>
+    </BreadcrumbContext.Provider>
   );
 };
 
-interface BreadcrumbItemProps {
-  to?: string;
-  children?: React.ReactNode;
-  separator?: string;
-}
-
-const SBreadcrumbItem: React.FC<BreadcrumbItemProps> = ({
-  to,
-  children,
-  separator = '/',
-}) => {
-  return (
-    <div className="sw-breadcrumb__item">
-      {to ? (
-        <a className="sw-breadcrumb__link" href={to}>{children}</a>
-      ) : (
-        <span>{children}</span>
-      )}
-      <span className="sw-breadcrumb__separator">{separator}</span>
-    </div>
-  );
-};
-
-export { SBreadcrumb, SBreadcrumbItem };
 export default SBreadcrumb;

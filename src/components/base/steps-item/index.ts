@@ -1,2 +1,3 @@
-export { default as SStepsItem } from './steps-item';
+import SStepsItem from './steps-item';
+export { SStepsItem };
 export default SStepsItem;

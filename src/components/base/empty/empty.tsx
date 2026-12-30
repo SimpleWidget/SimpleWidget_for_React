@@ -1,7 +1,7 @@
 import React from 'react';
 import '../../../theme/empty.scss';
 
-interface EmptyProps {
+export interface EmptyProps {
   content?: string;
   imageSize?: string | number;
   children?: React.ReactNode;

@@ -1,2 +1,3 @@
-export { default as SLayout } from './layout';
+import SLayout from './layout';
+export { SLayout };
 export default SLayout;

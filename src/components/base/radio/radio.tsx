@@ -1,7 +1,12 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { useContext } from 'react';
+import { RadioGroupContext } from '../radio-group/radio-group';
 import '../../../theme/radio.scss';
 
-interface RadioProps {
+export interface RadioProps {
+  /**
+   * The value this radio represents. Inside a `SRadioGroup` the group owns the
+   * state and `label` identifies the option.
+   */
   value?: string | number;
   label?: string | number;
   disabled?: boolean;
@@ -10,42 +15,9 @@ interface RadioProps {
   onChange?: (value: string | number) => void;
 }
 
-interface RadioGroupContextType {
-  value: string | number;
-  disabled: boolean;
-  setValue: (val: string | number) => void;
-}
-
-const RadioGroupContext = createContext<RadioGroupContextType | null>(null);
-
-export const useRadioGroup = () => {
-  const context = useContext(RadioGroupContext);
-  if (!context) {
-    throw new Error('Radio must be used within RadioGroup');
-  }
-  return context;
-};
-
-export const RadioGroup: React.FC<{
-  value?: string | number;
-  disabled?: boolean;
-  onChange?: (value: string | number) => void;
-  children?: React.ReactNode;
-}> = ({ value = '', disabled = false, onChange, children }) => {
-  const [localValue, setLocalValue] = useState<string | number>(value);
-
-  const setValue = (val: string | number) => {
-    setLocalValue(val);
-    onChange?.(val);
-  };
-
-  return (
-    <RadioGroupContext.Provider value={{ value: localValue, disabled, setValue }}>
-      <div className="sw-radio-group">{children}</div>
-    </RadioGroupContext.Provider>
-  );
-};
-
+/**
+ * Radio — a single radio, optionally part of a `SRadioGroup`.
+ */
 const SRadio: React.FC<RadioProps> = ({
   value,
   label,
@@ -57,13 +29,14 @@ const SRadio: React.FC<RadioProps> = ({
   const groupContext = useContext(RadioGroupContext);
 
   const isInGroup = !!groupContext;
-  const isChecked = isInGroup ? groupContext.value === label : value === label;
+  const currentValue = label ?? value ?? '';
+  const isChecked = isInGroup ? groupContext?.value === currentValue : value === label;
 
   const handleChange = () => {
     if (groupContext) {
-      groupContext.setValue(label);
-      onChange?.(label);
+      groupContext.setValue(currentValue);
     }
+    onChange?.(currentValue);
   };
 
   const isDisabled = disabled || (groupContext?.disabled ?? false);
@@ -76,14 +49,14 @@ const SRadio: React.FC<RadioProps> = ({
   ].filter(Boolean).join(' ');
 
   return (
-    <label className={classNames} onClick={handleChange}>
+    <label className={classNames}>
       <input
         type="radio"
         className="sw-radio__input"
-        value={label}
+        value={currentValue}
         checked={isChecked}
         disabled={isDisabled}
-        onChange={() => {}}
+        onChange={handleChange}
       />
       <span className="sw-radio__box" />
       <span className="sw-radio__text">

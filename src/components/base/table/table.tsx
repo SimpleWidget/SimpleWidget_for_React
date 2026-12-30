@@ -1,18 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import '../../../theme/table.scss';
+import '../../../theme/icon.scss';
 
-interface TableColumn {
+export type TableRow = Record<string, unknown>;
+
+export interface TableColumn {
   key?: string;
   title: string;
   width?: string | number;
   minWidth?: string | number;
   align?: 'left' | 'center' | 'right';
   sortable?: boolean;
-  render?: (row: Record<string, any>, column: TableColumn, index: number) => any;
+  render?: (row: TableRow, column: TableColumn, index: number) => React.ReactNode;
 }
 
-interface TableProps {
-  data?: Record<string, any>[];
+export interface TableProps {
+  data?: TableRow[];
   columns?: TableColumn[];
   align?: 'left' | 'center' | 'right';
   border?: boolean;
@@ -22,14 +25,20 @@ interface TableProps {
   num?: boolean;
   height?: string | number;
   maxHeight?: string | number;
-  onSelect?: (rows: Record<string, any>[]) => void;
-  onRowClick?: (row: Record<string, any>, index: number) => void;
+  /** Rendered inside the `<tfoot>` of the table. */
+  tfoot?: React.ReactNode;
+  /** Rendered instead of the default "no data" placeholder. */
+  empty?: React.ReactNode;
+  onSelect?: (rows: TableRow[]) => void;
+  onRowClick?: (row: TableRow, index: number) => void;
 }
 
+/**
+ * Table — renders a list of records as an HTML table.
+ */
 const STable: React.FC<TableProps> = ({
   data = [],
   columns = [],
-  align = 'left',
   border = false,
   stripe = false,
   hover = true,
@@ -37,18 +46,23 @@ const STable: React.FC<TableProps> = ({
   num = false,
   height,
   maxHeight,
+  tfoot,
+  empty,
   onSelect,
   onRowClick,
 }) => {
-  const [formatData, setFormatData] = useState<Record<string, any>[]>([]);
+  const [formatData, setFormatData] = useState<TableRow[]>(() =>
+    select ? data.map((item) => ({ ...item, _select: false })) : [...data]
+  );
+  const [syncedData, setSyncedData] = useState(data);
+  const [syncedSelect, setSyncedSelect] = useState(select);
 
-  useEffect(() => {
-    if (select) {
-      setFormatData(data.map(item => ({ ...item, _select: false })));
-    } else {
-      setFormatData([...data]);
-    }
-  }, [data, select]);
+  // Follow the `data` and `select` props when they change.
+  if (data !== syncedData || select !== syncedSelect) {
+    setSyncedData(data);
+    setSyncedSelect(select);
+    setFormatData(select ? data.map((item) => ({ ...item, _select: false })) : [...data]);
+  }
 
   const isSelectAll = formatData.length > 0 && formatData.every(item => item._select);
 
@@ -58,7 +72,7 @@ const STable: React.FC<TableProps> = ({
     onSelect?.(newData.filter(item => item._select));
   };
 
-  const handleRowSelect = (row: Record<string, any>) => {
+  const handleRowSelect = (row: TableRow) => {
     const newData = formatData.map(item =>
       item === row ? { ...item, _select: !item._select } : item
     );
@@ -66,7 +80,7 @@ const STable: React.FC<TableProps> = ({
     onSelect?.(newData.filter(item => item._select));
   };
 
-  const handleRowClick = (row: Record<string, any>, index: number) => {
+  const handleRowClick = (row: TableRow, index: number) => {
     onRowClick?.(row, index);
   };
 
@@ -147,7 +161,7 @@ const STable: React.FC<TableProps> = ({
                     <td className="sw-table__td" onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
-                        checked={item._select}
+                        checked={Boolean(item._select)}
                         onChange={() => handleRowSelect(item)}
                       />
                     </td>
@@ -158,20 +172,23 @@ const STable: React.FC<TableProps> = ({
                       {column.render
                         ? column.render(item, column, m)
                         : column.key
-                        ? item[column.key]
+                        ? (item[column.key] as React.ReactNode)
                         : null}
                     </td>
                   ))}
                 </tr>
               ))}
             </tbody>
+            {tfoot && <tfoot className="sw-table__foot">{tfoot}</tfoot>}
           </table>
           {formatData.length === 0 && (
             <div className="sw-table__empty">
-              <div className="sw-table__empty-content">
-                <i className="sw-icon sw-icon-files" />
-                <span>暂无数据</span>
-              </div>
+              {empty ?? (
+                <div className="sw-table__empty-content">
+                  <i className="sw-icon sw-icon-files" />
+                  <span>暂无数据</span>
+                </div>
+              )}
             </div>
           )}
         </div>

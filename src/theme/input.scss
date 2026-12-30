@@ -1,18 +1,18 @@
-@import './common/base.scss';
+@use './common/base.scss' as *;
 
 $inputSize: (
   (name: 'large',
     height: $large,
-    fontSize: 15px),
+    fontSize: $fontSizeLarge),
   (name: 'middle',
     height: $middle,
-    fontSize: 14px),
+    fontSize: $fontSizeMiddle),
   (name: 'small',
     height: $small,
-    fontSize: 13px),
+    fontSize: $fontSizeSmall),
   (name: 'mini',
     height: $mini,
-    fontSize: 12px)
+    fontSize: $fontSizeMini)
 );
 
 .sw-input {

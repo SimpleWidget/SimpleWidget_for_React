@@ -1,19 +1,21 @@
 import { useState } from 'react';
-import SButton from './components/base/button/button';
-import SInput from './components/base/input/input';
-import STextarea from './components/base/textarea/textarea';
-import SSelect from './components/base/select/select';
-import SOption from './components/base/option/option';
-import SCheckbox from './components/base/checkbox/checkbox';
-import { CheckboxGroup } from './components/base/checkbox/checkbox';
-import SRadio from './components/base/radio/radio';
-import { RadioGroup } from './components/base/radio/radio';
-import SSwitch from './components/base/switch/switch';
-import STable from './components/base/table/table';
-import SBadge from './components/base/badge/badge';
-import STag from './components/base/tag/tag';
-import SAlert from './components/base/alert/alert';
-import SDialog from './components/base/dialog/dialog';
+import {
+  SButton,
+  SInput,
+  STextarea,
+  SSelect,
+  SOption,
+  SCheckbox,
+  SCheckboxGroup,
+  SRadio,
+  SRadioGroup,
+  SSwitch,
+  STable,
+  SBadge,
+  STag,
+  SAlert,
+  SDialog,
+} from './index';
 import './App.css';
 
 interface TableColumn {
@@ -27,6 +29,7 @@ function App() {
   const [textareaValue, setTextareaValue] = useState('');
   const [selectValue, setSelectValue] = useState('');
   const [checked, setChecked] = useState(false);
+  const [checkedValues, setCheckedValues] = useState<string[]>([]);
   const [switchValue, setSwitchValue] = useState(false);
   const [dialogVisible, setDialogVisible] = useState(false);
   const [radioValue, setRadioValue] = useState('');
@@ -51,6 +54,7 @@ function App() {
       <SButton type="primary">Primary</SButton>
       <SButton type="success">Success</SButton>
       <SButton type="danger">Danger</SButton>
+      <SButton type="primary" loading>Loading</SButton>
 
       <h3>Input</h3>
       <SInput value={inputValue} onChange={setInputValue} placeholder="请输入" clear onClear={() => setInputValue('')} />
@@ -59,20 +63,24 @@ function App() {
       <STextarea value={textareaValue} onChange={setTextareaValue} placeholder="请输入文本" rows={3} />
 
       <h3>Select</h3>
-      <SSelect value={selectValue} onChange={(val) => setSelectValue(val as string)} placeholder="请选择">
+      <SSelect value={selectValue} onChange={(val) => setSelectValue(String(val))} placeholder="请选择">
         <SOption value="1" label="选项一" />
         <SOption value="2" label="选项二" />
         <SOption value="3" label="选项三" />
       </SSelect>
 
       <h3>Checkbox</h3>
-      <SCheckbox value={checked} onChange={setChecked}>同意协议</SCheckbox>
+      <SCheckbox value={checked} onChange={(val) => setChecked(val as boolean)}>同意协议</SCheckbox>
+      <SCheckboxGroup value={checkedValues} onChange={setCheckedValues}>
+        <SCheckbox label="a">选项 A</SCheckbox>
+        <SCheckbox label="b">选项 B</SCheckbox>
+      </SCheckboxGroup>
 
       <h3>Radio</h3>
-      <RadioGroup value={radioValue} onChange={setRadioValue}>
+      <SRadioGroup value={radioValue} onChange={(val) => setRadioValue(String(val))}>
         <SRadio label="1">选项一</SRadio>
         <SRadio label="2">选项二</SRadio>
-      </RadioGroup>
+      </SRadioGroup>
 
       <h3>Switch</h3>
       <SSwitch checked={switchValue} onChange={setSwitchValue} />

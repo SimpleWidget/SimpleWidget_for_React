@@ -1,4 +1,4 @@
-@import './common/base.scss';
+@use './common/base.scss' as *;
 
 .sw-slider {
   position: relative;

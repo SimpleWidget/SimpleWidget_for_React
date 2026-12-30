@@ -1,2 +1,3 @@
-export { SCheckboxGroup, default } from './checkbox-group';
+import SCheckboxGroup from './checkbox-group';
+export { SCheckboxGroup };
 export default SCheckboxGroup;

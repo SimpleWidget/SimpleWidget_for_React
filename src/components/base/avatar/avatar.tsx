@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import '../../../theme/avatar.scss';
 
-interface AvatarProps {
+export interface AvatarProps {
   src?: string;
   alt?: string;
   size?: 'large' | 'middle' | 'small' | 'mini' | number;
@@ -18,10 +18,8 @@ const SAvatar: React.FC<AvatarProps> = ({
   fit = 'cover',
   text = '',
 }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  const handleLoad = () => setIsLoaded(true);
   const handleError = () => setHasError(true);
 
   const sizeStyle: React.CSSProperties = {};
@@ -45,7 +43,6 @@ const SAvatar: React.FC<AvatarProps> = ({
           alt={alt}
           className="sw-avatar__img"
           style={{ objectFit: fit }}
-          onLoad={handleLoad}
           onError={handleError}
         />
       ) : text ? (

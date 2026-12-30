@@ -1,2 +1,3 @@
-export { default as STag } from './tag';
+import STag from './tag';
+export { STag };
 export default STag;

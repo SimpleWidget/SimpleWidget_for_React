@@ -1,14 +1,17 @@
-import React, { useContext } from 'react';
-import { useSelectContext } from '../select/select.tsx';
+import React from 'react';
+import { useSelectContext } from '../select/select-context';
 import '../../../theme/option.scss';
 
-interface OptionProps {
+export interface OptionProps {
   value: string | number;
   label?: string;
   disabled?: boolean;
   children?: React.ReactNode;
 }
 
+/**
+ * Option — a single entry of a `SSelect`.
+ */
 const SOption: React.FC<OptionProps> = ({
   value,
   label,
@@ -39,7 +42,7 @@ const SOption: React.FC<OptionProps> = ({
   if (!isFiltered) return null;
 
   return (
-    <div className={classNames} onClick={handleClick}>
+    <div className={classNames} role="option" aria-selected={isActive} onClick={handleClick}>
       {children || displayLabel}
     </div>
   );

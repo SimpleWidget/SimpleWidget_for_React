@@ -1,17 +1,31 @@
-import React, { useState, useEffect } from 'react';
-import './notification.scss';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createRoot } from 'react-dom/client';
+import '../../../theme/notification.scss';
 
-interface NotificationProps {
+export type NotificationType = 'default' | 'primary' | 'success' | 'danger' | 'warning';
+export type NotificationPlacement =
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right';
+
+export interface NotificationProps {
   title?: string;
-  message?: string;
-  type?: 'default' | 'primary' | 'success' | 'danger' | 'warning';
+  message?: React.ReactNode;
+  type?: NotificationType;
   close?: boolean;
+  /** Milliseconds before the notification disappears. `0` keeps it visible. */
   duration?: number;
   round?: boolean;
-  placement?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  placement?: NotificationPlacement;
   onClose?: () => void;
 }
 
+/**
+ * Notification — a transient, self dismissing notification.
+ *
+ * The auto dismiss timer is paused while the pointer hovers the notification.
+ */
 const SNotification: React.FC<NotificationProps> = ({
   title = '',
   message = '',
@@ -23,20 +37,40 @@ const SNotification: React.FC<NotificationProps> = ({
   onClose,
 }) => {
   const [visible, setVisible] = useState(true);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    if (duration > 0) {
-      const timer = setTimeout(() => {
-        setVisible(false);
-        onClose?.();
-      }, duration);
-      return () => clearTimeout(timer);
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
-  }, [duration, onClose]);
+  }, []);
+
+  const startTimer = useCallback(() => {
+    clearTimer();
+    if (duration > 0) {
+      timerRef.current = setTimeout(() => {
+        timerRef.current = null;
+        setVisible(false);
+        onCloseRef.current?.();
+      }, duration);
+    }
+  }, [clearTimer, duration]);
+
+  useEffect(() => {
+    startTimer();
+    return clearTimer;
+  }, [startTimer, clearTimer]);
 
   const handleClose = () => {
+    clearTimer();
     setVisible(false);
-    onClose?.();
+    onCloseRef.current?.();
   };
 
   const className = [
@@ -49,7 +83,12 @@ const SNotification: React.FC<NotificationProps> = ({
   if (!visible) return null;
 
   return (
-    <div className={className}>
+    <div
+      className={className}
+      role="alert"
+      onMouseEnter={clearTimer}
+      onMouseLeave={startTimer}
+    >
       <div className="sw-notification__content">
         {title && <h3 className="sw-notification__title">{title}</h3>}
         <div className="sw-notification__message">{message}</div>
@@ -61,83 +100,52 @@ const SNotification: React.FC<NotificationProps> = ({
 
 export default SNotification;
 
-let notificationContainer: HTMLElement | null = null;
-
-export function showNotification(options: {
+export interface ShowNotificationOptions {
   title?: string;
-  message: string;
-  type?: 'default' | 'primary' | 'success' | 'danger' | 'warning';
+  message: React.ReactNode;
+  type?: NotificationType;
   duration?: number;
   close?: boolean;
   round?: boolean;
-  placement?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
-}) {
-  if (!notificationContainer) {
-    notificationContainer = document.createElement('div');
-    notificationContainer.className = 'sw-notification-container';
-    document.body.appendChild(notificationContainer);
-  }
+  placement?: NotificationPlacement;
+}
 
-  const typeColors: Record<string, string> = {
-    default: '#f0f0f0',
-    primary: '#2d5af1',
-    success: '#52b35e',
-    danger: '#ff0200',
-    warning: '#fcc202',
-  };
+/**
+ * Shows a notification imperatively.
+ *
+ * The content is rendered through React — user supplied text is never
+ * interpolated into HTML — and the notification is removed from the DOM when
+ * it closes.
+ */
+export function showNotification(options: ShowNotificationOptions): () => void {
+  const container = document.createElement('div');
+  container.className = 'sw-notification-container';
+  document.body.appendChild(container);
 
-  const textColors: Record<string, string> = {
-    default: '#333',
-    primary: '#fff',
-    success: '#fff',
-    danger: '#fff',
-    warning: '#333',
-  };
+  const root = createRoot(container);
+  let closed = false;
 
-  const type = options.type || 'default';
-  const placement = options.placement || 'top-right';
-
-  let positionStyle = '';
-  if (placement === 'top-left') {
-    positionStyle = 'top: 20px; left: 20px;';
-  } else if (placement === 'top-right') {
-    positionStyle = 'top: 20px; right: 20px;';
-  } else if (placement === 'bottom-left') {
-    positionStyle = 'bottom: 20px; left: 20px;';
-  } else if (placement === 'bottom-right') {
-    positionStyle = 'bottom: 20px; right: 20px;';
-  }
-
-  const div = document.createElement('div');
-  div.style.cssText = `position: fixed; ${positionStyle}; z-index: 9999;`;
-  notificationContainer.appendChild(div);
-
-  div.innerHTML = `
-    <div style="
-      padding: 13px 20px;
-      font-size: 14px;
-      min-width: 300px;
-      max-width: 500px;
-      background: ${typeColors[type]};
-      color: ${textColors[type]};
-      border-radius: ${options.round ? '10px' : '4px'};
-      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      transition: all 0.4s ease-out;
-    ">
-      <div style="flex: 1;">
-        ${options.title ? `<h3 style="margin: 0 0 10px 0; font-size: 18px; font-weight: 500;">${options.title}</h3>` : ''}
-        <div style="font-size: 15px; font-weight: 500;">${options.message}</div>
-      </div>
-      ${options.close ? '<span onclick="this.parentElement.parentElement.remove()" style="cursor:pointer;position:absolute;top:12px;right:12px;opacity:0.7">✕</span>' : ''}
-    </div>
-  `;
-
-  if (options.duration && options.duration > 0) {
+  const destroy = () => {
+    if (closed) return;
+    closed = true;
     setTimeout(() => {
-      div.remove();
-    }, options.duration);
-  }
+      root.unmount();
+      container.remove();
+    }, 0);
+  };
+
+  root.render(
+    <SNotification
+      title={options.title}
+      message={options.message}
+      type={options.type}
+      duration={options.duration}
+      close={options.close}
+      round={options.round}
+      placement={options.placement}
+      onClose={destroy}
+    />
+  );
+
+  return destroy;
 }

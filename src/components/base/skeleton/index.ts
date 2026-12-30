@@ -1,2 +1,3 @@
-export { default as SSkeleton } from './skeleton';
+import SSkeleton from './skeleton';
+export { SSkeleton };
 export default SSkeleton;

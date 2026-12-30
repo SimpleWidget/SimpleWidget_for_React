@@ -1,7 +1,7 @@
 import React from 'react';
-import './skeleton.scss';
+import '../../../theme/skeleton.scss';
 
-interface SkeletonProps {
+export interface SkeletonProps {
   variant?: 'text' | 'circular' | 'rectangular';
   width?: string | number;
   height?: string | number;
