@@ -3,7 +3,7 @@ import '../../../theme/button.scss';
 
 export interface ButtonProps {
   type?: 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'text' | 'default';
-  size?: 'medium' | 'large' | 'small' | 'mini' | 'middle';
+  size?: 'large' | 'middle' | 'small' | 'mini';
   disabled?: boolean;
   /** Shows a spinner and disables the button. */
   loading?: boolean;

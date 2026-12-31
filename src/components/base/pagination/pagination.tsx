@@ -10,7 +10,7 @@ export interface PaginationProps {
   showJumpSearch?: boolean;
   onChange?: (page: number) => void;
   /** Fired when the page size is changed through the size selector. */
-  onPageSizeChange?: (pageSize: number) => void;
+  onSizeChange?: (pageSize: number) => void;
 }
 
 /**
@@ -23,7 +23,7 @@ const SPagination: React.FC<PaginationProps> = ({
   pageSelect,
   showJumpSearch = false,
   onChange,
-  onPageSizeChange,
+  onSizeChange,
 }) => {
   const [currentPage, setCurrentPage] = useState(current);
   const [pageSize, setPageSize] = useState(pageSizeProp);
@@ -80,7 +80,7 @@ const SPagination: React.FC<PaginationProps> = ({
     if (!Number.isFinite(size) || size <= 0) return;
     setPageSize(size);
     setCurrentPage(1);
-    onPageSizeChange?.(size);
+    onSizeChange?.(size);
     onChange?.(1);
   };
 

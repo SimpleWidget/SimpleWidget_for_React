@@ -63,7 +63,7 @@ describe('SPagination', () => {
 
   it('renders the page size selector', async () => {
     const onChange = vi.fn();
-    const onPageSizeChange = vi.fn();
+    const onSizeChange = vi.fn();
     render(
       <SPagination
         total={100}
@@ -71,7 +71,7 @@ describe('SPagination', () => {
         pageSize={10}
         pageSelect={[10, 20, 50]}
         onChange={onChange}
-        onPageSizeChange={onPageSizeChange}
+        onSizeChange={onSizeChange}
       />
     );
 
@@ -80,7 +80,7 @@ describe('SPagination', () => {
 
     await userEvent.selectOptions(select, '20');
 
-    expect(onPageSizeChange).toHaveBeenCalledWith(20);
+    expect(onSizeChange).toHaveBeenCalledWith(20);
     expect(onChange).toHaveBeenCalledWith(1);
     // 100 records with a page size of 20 are five pages.
     expect(document.querySelectorAll('.sw-pagination__item')).toHaveLength(5);
