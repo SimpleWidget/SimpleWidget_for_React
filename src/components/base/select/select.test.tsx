@@ -109,4 +109,21 @@ describe('SSelect', () => {
     await userEvent.click(screen.getByText('请选择'));
     expect(onVisibleChange).not.toHaveBeenCalled();
   });
+
+  it('fires onFocus and onBlur', async () => {
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    render(
+      <SSelect value="" onFocus={onFocus} onBlur={onBlur}>
+        <SOption value="1" label="One" />
+      </SSelect>
+    );
+
+    const wrapper = document.querySelector('.sw-select__wrapper') as HTMLElement;
+    await userEvent.click(wrapper);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+
+    await userEvent.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
 });

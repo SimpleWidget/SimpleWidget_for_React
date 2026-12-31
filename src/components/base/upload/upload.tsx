@@ -6,10 +6,12 @@ export interface UploadProps {
   multiple?: boolean;
   /** The maximum number of files that can be uploaded. `0` means no limit. */
   limit?: number;
-  /** Fired when the user picks files. */
-  onChange?: (files: FileList) => void;
-  /** Fired when the selected files exceed `limit`. */
-  onExceed?: (files: FileList, current: number) => void;
+  /** Fired when the user picks files. Carries the accepted files. */
+  onChange?: (files: File[]) => void;
+  /** Fired when the selected files exceed `limit`. Carries the rejected files and the limit. */
+  onExceed?: (files: File[], limit: number) => void;
+  /** Fired when a file is removed. Carries the url of the removed file and its index. */
+  onRemove?: (target: string, index: number) => void;
 }
 
 /**
@@ -24,6 +26,7 @@ const SUpload: React.FC<UploadProps> = ({
   limit = 3,
   onChange,
   onExceed,
+  onRemove,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileList, setFileList] = useState<string[]>([]);
@@ -55,12 +58,13 @@ const SUpload: React.FC<UploadProps> = ({
 
     if (limit > 0 && fileList.length + selected.length > limit) {
       setMessage(`最多只能上传 ${limit} 个文件`);
-      onExceed?.(files, fileList.length);
+      // The rejected files and the limit itself — not the current count.
+      onExceed?.(selected, limit);
       return;
     }
 
     setMessage('');
-    onChange?.(files);
+    onChange?.(selected);
 
     const newUrls: string[] = [];
     selected.forEach((file) => {
@@ -83,6 +87,7 @@ const SUpload: React.FC<UploadProps> = ({
     const newList = [...fileList];
     newList.splice(index, 1);
     setFileList(newList);
+    onRemove?.(url, index);
   };
 
   return (

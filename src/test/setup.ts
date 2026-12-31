@@ -1,10 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
 
-// jsdom does not implement the object url api.
+// jsdom does not implement the object url api. Every call has to return a
+// different url, or a list of files ends up with duplicate keys.
 if (typeof URL.createObjectURL !== 'function') {
+  let counter = 0;
   Object.defineProperty(URL, 'createObjectURL', {
-    value: vi.fn(() => 'blob:simplewidget/mock'),
+    value: vi.fn(() => `blob:simplewidget/mock-${counter++}`),
     writable: true,
   });
 }

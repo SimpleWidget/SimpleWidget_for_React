@@ -14,6 +14,10 @@ export interface SelectProps {
   onChange?: (value: string | number) => void;
   onClear?: () => void;
   onVisibleChange?: (visible: boolean) => void;
+  /** Fired when the select gains the focus. */
+  onFocus?: () => void;
+  /** Fired when the select loses the focus. */
+  onBlur?: () => void;
 }
 
 export interface SelectContextType {

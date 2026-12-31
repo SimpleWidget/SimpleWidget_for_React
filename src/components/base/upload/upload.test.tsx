@@ -21,6 +21,50 @@ describe('SUpload', () => {
     expect(onChange.mock.calls[0][0].length).toBe(1);
   });
 
+  it('fires onChange with an array of File objects', () => {
+    const onChange = vi.fn();
+    const { container } = render(<SUpload onChange={onChange} />);
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    selectFiles(input, [createFile('a.png'), createFile('b.png')]);
+
+    const files = onChange.mock.calls[0][0];
+    expect(Array.isArray(files)).toBe(true);
+    expect(files.every((f: unknown) => f instanceof File)).toBe(true);
+  });
+
+  it('fires onExceed with the rejected files and the limit', () => {
+    const onExceed = vi.fn();
+    const { container } = render(<SUpload limit={1} onExceed={onExceed} />);
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    selectFiles(input, [createFile('a.png'), createFile('b.png')]);
+
+    expect(onExceed).toHaveBeenCalledTimes(1);
+    const [files, limit] = onExceed.mock.calls[0];
+    expect(Array.isArray(files)).toBe(true);
+    expect(files).toHaveLength(2);
+    expect(limit).toBe(1);
+  });
+
+  it('fires onRemove with the url of the removed file and its index', async () => {
+    const onRemove = vi.fn();
+    const { container } = render(<SUpload onRemove={onRemove} />);
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    selectFiles(input, [createFile('a.png'), createFile('b.png')]);
+
+    const items = container.querySelectorAll('.sw-upload__item');
+    const remove = items[1].querySelector('.sw-upload__remove') as HTMLElement;
+    await userEvent.click(remove);
+
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    const [target, index] = onRemove.mock.calls[0];
+    expect(typeof target).toBe('string');
+    expect(target).toMatch(/^blob:/);
+    expect(index).toBe(1);
+  });
+
   it('renders a preview for every file', () => {
     const { container } = render(<SUpload />);
 

@@ -44,7 +44,7 @@ export const STreeNode: React.FC<TreeNodeProps> = ({
   const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.stopPropagation();
     if (disabled) return;
-    handleCheck(nodeKey, e.target.checked);
+    handleCheck({ label, key: nodeKey, disabled }, e.target.checked);
   };
 
   return (

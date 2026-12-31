@@ -36,8 +36,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The menu highlight now follows the selection (the Vue 3 implementation
   freezes it on `defaultActive`).
 
+### Changed
+
+- The API of `SUpload`, `STree`, `SPagination`, `SSelect` and `SButton` was
+  aligned with the Vue 3 and the Vue 2 implementations, so that the three
+  frameworks offer the same surface:
+  - `SUpload` reports the accepted files as a `File[]`, reports the rejected
+    files and the limit when the limit is exceeded, and reports the url and
+    the index of a removed file.
+  - `STree` reports the node and whether it is checked, checks the
+    descendants with their parent, and reports the toggle and the changed
+    keys. The expanded and the checked keys can be controlled.
+  - `SPagination` renamed `onPageSizeChange` to `onSizeChange`.
+  - `SSelect` reports the focus and the blur.
+  - `SButton` no longer offers the size `'medium'`, which no stylesheet or
+    token uses.
+
 ### Fixed
 
+- The controlled `expandedKeys` and `checkedKeys` props of `STree` were
+  ignored after the first interaction — the internal state and the props
+  went on disagreeing.
+- The wrapper of `SSelect` had no `tabindex`, so the select could not be
+  reached with the keyboard and the focus event could never fire.
 - The 41 broken barrel files and the 17 missing ones — `pnpm typecheck` and
   `pnpm build` now pass.
 - The icon font url resolved to a non existing path, so no font was emitted
