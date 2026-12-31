@@ -60,31 +60,26 @@ export const STree: React.FC<TreeProps> = ({
   onExpandedKeysChange,
   children,
 }) => {
-  const [expandedState, setExpandedState] = useState<string[]>(() =>
+  const [internalExpanded, setInternalExpanded] = useState<string[]>(() =>
     defaultExpandAll ? collectExpandableKeys(data) : [...defaultExpandedKeys]
   );
-  const [checkedState, setCheckedState] = useState<string[]>(() => [
+  const [internalChecked, setInternalChecked] = useState<string[]>(() => [
     ...defaultCheckedKeys,
   ]);
-  const [syncedExpanded, setSyncedExpanded] = useState(expandedKeys);
-  const [syncedChecked, setSyncedChecked] = useState(checkedKeys);
   const [syncedExpandAll, setSyncedExpandAll] = useState(defaultExpandAll);
 
-  // A controlled prop wins — the internal state follows it.
-  if (expandedKeys !== undefined && expandedKeys !== syncedExpanded) {
-    setSyncedExpanded(expandedKeys);
-    setExpandedState([...expandedKeys]);
-  }
-  if (checkedKeys !== undefined && checkedKeys !== syncedChecked) {
-    setSyncedChecked(checkedKeys);
-    setCheckedState([...checkedKeys]);
-  }
+  // A controlled prop is the value — the internal state is only used while
+  // the prop is absent. Syncing on a change of the prop alone is not
+  // enough: the user can also change the state, and then the two would
+  // disagree.
+  const expandedState = expandedKeys !== undefined ? expandedKeys : internalExpanded;
+  const checkedState = checkedKeys !== undefined ? checkedKeys : internalChecked;
 
   // `defaultExpandAll` only seeds the initial state — when it is toggled the
   // expansion is recomputed.
   if (defaultExpandAll !== syncedExpandAll) {
     setSyncedExpandAll(defaultExpandAll);
-    setExpandedState(defaultExpandAll ? collectExpandableKeys(data) : []);
+    setInternalExpanded(defaultExpandAll ? collectExpandableKeys(data) : []);
   }
 
   const toggleExpand = useCallback(
@@ -93,7 +88,7 @@ export const STree: React.FC<TreeProps> = ({
       const next = expanded
         ? [...expandedState, key]
         : expandedState.filter((item) => item !== key);
-      setExpandedState(next);
+      setInternalExpanded(next);
       onExpandedKeysChange?.(next);
       onToggle?.(key, expanded);
     },
@@ -116,7 +111,7 @@ export const STree: React.FC<TreeProps> = ({
       const next = checked
         ? Array.from(new Set([...checkedState, ...keys]))
         : checkedState.filter((item) => !keys.includes(item));
-      setCheckedState(next);
+      setInternalChecked(next);
       onCheckedKeysChange?.(next);
       onCheck?.(node, checked);
     },
