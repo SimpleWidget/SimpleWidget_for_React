@@ -2,6 +2,8 @@ import React, { useState, useMemo, useCallback } from 'react';
 import {
   TreeContext,
   getNodeKey,
+  collectNodeKeys,
+  collectExpandableKeys,
   type TreeNodeData,
 } from './tree-context';
 import '../../../theme/tree.scss';
@@ -16,15 +18,26 @@ export interface TreeProps {
   showCheckbox?: boolean;
   /** Expands every node on the first render. */
   defaultExpandAll?: boolean;
-  /** The keys of the checked nodes. */
+  /** The keys of the checked nodes — controlled. */
+  checkedKeys?: string[];
+  /** The keys of the initially checked nodes — uncontrolled. */
   defaultCheckedKeys?: string[];
+  /** The keys of the expanded nodes — controlled. */
+  expandedKeys?: string[];
+  /** The keys of the initially expanded nodes — uncontrolled. */
+  defaultExpandedKeys?: string[];
+  /** Fired when a node is clicked. */
   onSelect?: (node: TreeNodeData) => void;
-  onCheck?: (keys: string[], node: TreeNodeData) => void;
+  /** Fired when a checkbox is toggled. */
+  onCheck?: (node: TreeNodeData, checked: boolean) => void;
+  /** Fired when a node is expanded or collapsed. */
+  onToggle?: (key: string, expanded: boolean) => void;
+  /** Fired when the checked keys change. */
+  onCheckedKeysChange?: (keys: string[]) => void;
+  /** Fired when the expanded keys change. */
+  onExpandedKeysChange?: (keys: string[]) => void;
   children?: React.ReactNode;
 }
-
-const collectKeys = (nodes: TreeNodeData[]): string[] =>
-  nodes.flatMap((node) => [getNodeKey(node), ...collectKeys(node.children ?? [])]);
 
 /**
  * Tree — renders a hierarchy of nodes.
@@ -36,29 +49,56 @@ export const STree: React.FC<TreeProps> = ({
   data = [],
   showCheckbox = false,
   defaultExpandAll = false,
+  checkedKeys,
   defaultCheckedKeys = [],
+  expandedKeys,
+  defaultExpandedKeys = [],
   onSelect,
   onCheck,
+  onToggle,
+  onCheckedKeysChange,
+  onExpandedKeysChange,
   children,
 }) => {
-  const [expandedKeys, setExpandedKeys] = useState<string[]>(() =>
-    defaultExpandAll ? collectKeys(data) : []
+  const [expandedState, setExpandedState] = useState<string[]>(() =>
+    defaultExpandAll ? collectExpandableKeys(data) : [...defaultExpandedKeys]
   );
-  const [checkedKeys, setCheckedKeys] = useState<string[]>(defaultCheckedKeys);
+  const [checkedState, setCheckedState] = useState<string[]>(() => [
+    ...defaultCheckedKeys,
+  ]);
+  const [syncedExpanded, setSyncedExpanded] = useState(expandedKeys);
+  const [syncedChecked, setSyncedChecked] = useState(checkedKeys);
   const [syncedExpandAll, setSyncedExpandAll] = useState(defaultExpandAll);
+
+  // A controlled prop wins — the internal state follows it.
+  if (expandedKeys !== undefined && expandedKeys !== syncedExpanded) {
+    setSyncedExpanded(expandedKeys);
+    setExpandedState([...expandedKeys]);
+  }
+  if (checkedKeys !== undefined && checkedKeys !== syncedChecked) {
+    setSyncedChecked(checkedKeys);
+    setCheckedState([...checkedKeys]);
+  }
 
   // `defaultExpandAll` only seeds the initial state — when it is toggled the
   // expansion is recomputed.
   if (defaultExpandAll !== syncedExpandAll) {
     setSyncedExpandAll(defaultExpandAll);
-    setExpandedKeys(defaultExpandAll ? collectKeys(data) : []);
+    setExpandedState(defaultExpandAll ? collectExpandableKeys(data) : []);
   }
 
-  const toggleExpand = useCallback((key: string) => {
-    setExpandedKeys((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-    );
-  }, []);
+  const toggleExpand = useCallback(
+    (key: string) => {
+      const expanded = !expandedState.includes(key);
+      const next = expanded
+        ? [...expandedState, key]
+        : expandedState.filter((item) => item !== key);
+      setExpandedState(next);
+      onExpandedKeysChange?.(next);
+      onToggle?.(key, expanded);
+    },
+    [expandedState, onExpandedKeysChange, onToggle]
+  );
 
   const handleSelect = useCallback(
     (node: TreeNodeData) => {
@@ -68,30 +108,45 @@ export const STree: React.FC<TreeProps> = ({
   );
 
   const handleCheck = useCallback(
-    (key: string, checked: boolean) => {
-      setCheckedKeys((prev) => {
-        const next = checked
-          ? prev.includes(key)
-            ? prev
-            : [...prev, key]
-          : prev.filter((k) => k !== key);
-        onCheck?.(next, { label: key, key });
-        return next;
-      });
+    (node: TreeNodeData, checked: boolean) => {
+      if (node.disabled) return;
+      // Checking a node checks all of its descendants, unchecking removes
+      // them again — the same rule the Vue 3 implementation uses.
+      const keys = collectNodeKeys(node);
+      const next = checked
+        ? Array.from(new Set([...checkedState, ...keys]))
+        : checkedState.filter((item) => !keys.includes(item));
+      setCheckedState(next);
+      onCheckedKeysChange?.(next);
+      onCheck?.(node, checked);
     },
-    [onCheck]
+    [checkedState, onCheckedKeysChange, onCheck]
   );
 
   const contextValue = useMemo(
-    () => ({ showCheckbox, expandedKeys, checkedKeys, toggleExpand, handleSelect, handleCheck }),
-    [showCheckbox, expandedKeys, checkedKeys, toggleExpand, handleSelect, handleCheck]
+    () => ({
+      showCheckbox,
+      expandedKeys: expandedState,
+      checkedKeys: checkedState,
+      toggleExpand,
+      handleSelect,
+      handleCheck,
+    }),
+    [
+      showCheckbox,
+      expandedState,
+      checkedState,
+      toggleExpand,
+      handleSelect,
+      handleCheck,
+    ]
   );
 
   const renderDataNode = (node: TreeNodeData): React.ReactNode => {
     const nodeKey = getNodeKey(node);
     const hasChildren = !!node.children && node.children.length > 0;
-    const isExpanded = expandedKeys.includes(nodeKey);
-    const isChecked = checkedKeys.includes(nodeKey);
+    const isExpanded = expandedState.includes(nodeKey);
+    const isChecked = checkedState.includes(nodeKey);
 
     return (
       <div className="sw-tree__node" key={nodeKey}>
@@ -120,8 +175,7 @@ export const STree: React.FC<TreeProps> = ({
               disabled={node.disabled}
               onChange={(e) => {
                 e.stopPropagation();
-                if (node.disabled) return;
-                handleCheck(nodeKey, e.target.checked);
+                handleCheck(node, e.target.checked);
               }}
             />
           )}
