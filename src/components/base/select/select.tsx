@@ -21,6 +21,8 @@ const SSelect: React.FC<SelectProps> = ({
   onChange,
   onClear,
   onVisibleChange,
+  onFocus,
+  onBlur,
 }) => {
   const [visible, setVisible] = useState(false);
   const [filterText, setFilterText] = useState('');
@@ -94,7 +96,13 @@ const SSelect: React.FC<SelectProps> = ({
       }}
     >
       <div ref={selectRef} className={classNames}>
-        <div className="sw-select__wrapper" onClick={handleToggle}>
+        <div
+          className="sw-select__wrapper"
+          tabIndex={disabled ? -1 : 0}
+          onClick={handleToggle}
+          onFocus={onFocus}
+          onBlur={onBlur}
+        >
           <span className="sw-select__value">
             {prefix ? (
               <span className="sw-select__prefix">{prefix}</span>
