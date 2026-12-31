@@ -42,8 +42,20 @@ jobs:
       - name: Unit tests
         run: pnpm test:run
 
-      - name: Build the library
+      - name: Build
         run: pnpm build
+
+      - name: Verify the built package
+        run: |
+          test -f dist/index.js
+          test -f dist/index.cjs
+          test -f dist/style.css
+          test -f dist/index.d.ts
+          test -f dist/sw-icons.woff
+          # @font-face must be emitted exactly once
+          test "$(grep -o '@font-face' dist/style.css | wc -l)" -eq "1"
+          # the font file must really be in the output
+          grep -q 'sw-icons.woff' dist/style.css
 
       - name: Upload the build output
         uses: actions/upload-artifact@v4
