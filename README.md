@@ -465,6 +465,8 @@ implementation without changes.
   value={value}
   onChange={setValue}
   onVisibleChange={(visible) => console.log(visible)}
+  onFocus={() => console.log('focus')}
+  onBlur={() => console.log('blur')}
   clearable
   filterable
   prefix={<span>👤</span>}
@@ -488,6 +490,8 @@ implementation without changes.
 | `onChange`        | `(value: string \| number) => void`         | –            | Fired when an option is selected |
 | `onClear`         | `() => void`                                | –            | Fired when the value is cleared |
 | `onVisibleChange` | `(visible: boolean) => void`                | –            | Fired when the dropdown opens or closes |
+| `onFocus`         | `() => void`                                | –            | Fired when the select gains the focus |
+| `onBlur`          | `() => void`                                | –            | Fired when the select loses the focus |
 
 **SOption**
 
@@ -540,7 +544,13 @@ The thumb can be dragged with the mouse or the keyboard (arrow keys).
 #### SUpload
 
 ```tsx
-<SUpload limit={3} multiple onChange={(files) => console.log(files)} onExceed={() => {}} />
+<SUpload
+  limit={3}
+  multiple
+  onChange={(files) => console.log(files)}
+  onExceed={(files, limit) => console.log(files, limit)}
+  onRemove={(target, index) => console.log(target, index)}
+/>
 ```
 
 | Prop        | Type                            | Default | Description |
@@ -548,8 +558,9 @@ The thumb can be dragged with the mouse or the keyboard (arrow keys).
 | `accept`    | `string`                        | `'*'`   | Accepted mime types |
 | `multiple`  | `boolean`                       | `false` | Allow multiple files |
 | `limit`     | `number`                        | `3`     | Maximum number of files, `0` disables the limit |
-| `onChange`  | `(files: FileList) => void`     | –       | Fired when files are picked |
-| `onExceed`  | `(files: FileList, current: number) => void` | – | Fired when the limit is exceeded |
+| `onChange`  | `(files: File[]) => void`       | –       | Fired when files are picked, with the accepted files |
+| `onExceed`  | `(files: File[], limit: number) => void` | – | Fired when the limit is exceeded, with the rejected files and the limit |
+| `onRemove`  | `(target: string, index: number) => void` | – | Fired when a file is removed, with its url and its index |
 
 #### SCountDown
 
@@ -698,7 +709,7 @@ The instance exposes `start()`, `stop()` and `reset(time?)` through a ref.
   pageSize={10}
   pageSelect={[10, 20, 50]}
   onChange={setPage}
-  onPageSizeChange={(size) => console.log(size)}
+  onSizeChange={(size) => console.log(size)}
 />
 ```
 
@@ -710,7 +721,7 @@ The instance exposes `start()`, `stop()` and `reset(time?)` through a ref.
 | `pageSelect`      | `number[]`                  | –       | The available page sizes, renders a size selector |
 | `showJumpSearch`  | `boolean`                   | `false` | Render the "jump to page" input |
 | `onChange`        | `(page: number) => void`    | –       | Fired when the page changes |
-| `onPageSizeChange`| `(pageSize: number) => void`| –       | Fired when the page size changes |
+| `onSizeChange`     | `(pageSize: number) => void`| –       | Fired when the page size changes |
 
 ---
 
@@ -768,20 +779,29 @@ The instance exposes `start()`, `stop()` and `reset(time?)` through a ref.
   showCheckbox
   defaultExpandAll
   onSelect={(node) => console.log(node)}
-  onCheck={(keys) => console.log(keys)}
+  onCheck={(node, checked) => console.log(node, checked)}
+  onToggle={(key, expanded) => console.log(key, expanded)}
+  onCheckedKeysChange={(keys) => console.log(keys)}
+  onExpandedKeysChange={(keys) => console.log(keys)}
 />
 ```
 
 **STree**
 
-| Prop                 | Type                                        | Default | Description |
-| -------------------- | ------------------------------------------- | ------- | ----------- |
-| `data`               | `TreeNodeData[]`                            | `[]`    | The nodes |
-| `showCheckbox`       | `boolean`                                   | `false` | Render a checkbox in front of every node |
-| `defaultExpandAll`   | `boolean`                                   | `false` | Expand every node on the first render |
-| `defaultCheckedKeys` | `string[]`                                  | `[]`    | The initially checked nodes |
-| `onSelect`           | `(node: TreeNodeData) => void`              | –       | Fired when a node is clicked |
-| `onCheck`            | `(keys: string[], node: TreeNodeData) => void` | –     | Fired when a checkbox is toggled |
+| Prop                   | Type                                          | Default | Description |
+| ---------------------- | --------------------------------------------- | ------- | ----------- |
+| `data`                 | `TreeNodeData[]`                              | `[]`    | The nodes |
+| `showCheckbox`         | `boolean`                                     | `false` | Render a checkbox in front of every node |
+| `defaultExpandAll`     | `boolean`                                     | `false` | Expand every node on the first render |
+| `checkedKeys`          | `string[]`                                    | –       | The checked nodes — controlled |
+| `defaultCheckedKeys`   | `string[]`                                    | `[]`    | The initially checked nodes — uncontrolled |
+| `expandedKeys`         | `string[]`                                    | –       | The expanded nodes — controlled |
+| `defaultExpandedKeys`  | `string[]`                                    | `[]`    | The initially expanded nodes — uncontrolled |
+| `onSelect`             | `(node: TreeNodeData) => void`                | –       | Fired when a node is clicked |
+| `onCheck`              | `(node: TreeNodeData, checked: boolean) => void` | –    | Fired when a checkbox is toggled — the node and its descendants are checked |
+| `onToggle`             | `(key: string, expanded: boolean) => void`     | –       | Fired when a node is expanded or collapsed |
+| `onCheckedKeysChange`  | `(keys: string[]) => void`                    | –       | Fired when the checked keys change |
+| `onExpandedKeysChange` | `(keys: string[]) => void`                    | –       | Fired when the expanded keys change |
 
 **TreeNodeData**
 
